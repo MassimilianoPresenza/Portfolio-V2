@@ -43,6 +43,12 @@
     .react[data-state="ready"] { background: #20E32A; }
     #arc { aspect-ratio: 4 / 3; }
     #tet { aspect-ratio: 1 / 2; max-width: 240px; margin: 0 auto; }
+    .egg-diff { max-width: 420px; margin: 0 auto 18px; font: 500 0.85rem var(--font-body); color: var(--muted); }
+    .egg-diff[hidden] { display: none; }
+    .egg-diff-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .egg-diff-top output { color: var(--c2); font-weight: 700; font-size: 0.95rem; }
+    .egg-diff input { width: 100%; accent-color: var(--c2); cursor: pointer; }
+    .egg-diff-marks { display: flex; justify-content: space-between; font-size: 0.72rem; }
     .egg-link { display: inline-block; margin-top: 16px; color: var(--c2); font-weight: 600; }
     .egg-link[hidden] { display: none; }
     .egg-back { margin-top: 36px; }
@@ -93,6 +99,12 @@
       <button type="button" data-game="stars" aria-pressed="false">Stars</button>
     </div>
 
+    <div class="egg-diff" id="egg-diff">
+      <div class="egg-diff-top"><label for="diff">Difficulty</label><output id="diff-name" for="diff">Normal</output></div>
+      <input type="range" id="diff" min="0" max="4" step="1" value="2" aria-describedby="diff-name">
+      <div class="egg-diff-marks" aria-hidden="true"><span>Noob</span><span>Easy</span><span>Normal</span><span>Hard</span><span>Pro</span></div>
+    </div>
+
     <div class="egg-bar"><span id="egg-info"></span><span id="egg-score"></span></div>
 
     <div id="g-snake"><canvas id="snake" width="400" height="400" aria-label="Snake game"></canvas></div>
@@ -125,6 +137,14 @@
       const again = (on) => { $("#egg-again").hidden = !on; if (!on) $("#egg-link").hidden = true; };
       /* saves a best score; lower = true when a smaller number is better (moves, seconds) */
       const better = (key, v, lower) => { const b = store.get(key); if (!b || (lower ? v < b : v > b)) { store.set(key, v); return true; } return false; };
+      /* ---------- difficulty: 0 Noob, 1 Easy, 2 Normal (original speed), 3 Hard, 4 Pro ---------- */
+      const LEVELS = ["Noob", "Easy", "Normal", "Hard", "Pro"], PACE = [0.55, 0.75, 1, 1.25, 1.5];
+      let LV = 2;
+      try { const v = localStorage.getItem("egg-diff"); if (v !== null && LEVELS[v]) LV = Number(v); } catch (e) {}
+      const P = () => PACE[LV];                       /* speed multiplier */
+      const byLv = (arr) => arr[LV];                  /* pick a per-level setting */
+      /* best scores are kept per level; Normal keeps the original key so old records survive */
+      const bk = (key) => LV === 2 ? key : key + "-" + LEVELS[LV].toLowerCase();
       const keyStart = (k) => k === " " || k === "enter";
       const dirOf = (k) => ({ arrowup: "u", w: "u", arrowdown: "d", s: "d", arrowleft: "l", a: "l", arrowright: "r", d: "r" })[k];
       const rnd = (a, b) => a + Math.random() * (b - a);
@@ -142,7 +162,7 @@
           this.food = this.place();
           clearInterval(this.timer);
           info("Press a direction to start");
-          score("Score 0 · Best " + store.get("egg-snake"));
+          score("Score 0 · Best " + store.get(bk("egg-snake")));
           this.draw();
         },
         stop() { clearInterval(this.timer); this.running = false; },
@@ -154,7 +174,7 @@
         },
         go() {
           clearInterval(this.timer);
-          this.timer = setInterval(() => this.tick(), Math.max(60, 120 - this.points * 2));
+          this.timer = setInterval(() => this.tick(), Math.max(60, 120 - this.points * 2) / P());
         },
         tick() {
           this.dir = this.next;
@@ -164,15 +184,15 @@
           this.body.unshift(n);
           if (n.x === this.food.x && n.y === this.food.y) {
             this.points++; this.food = this.place(); this.go();
-            score("Score " + this.points + " · Best " + store.get("egg-snake"));
+            score("Score " + this.points + " · Best " + store.get(bk("egg-snake")));
           } else this.body.pop();
           this.draw();
         },
         end() {
           clearInterval(this.timer); this.running = false; this.over = true;
-          if (this.points > store.get("egg-snake")) store.set("egg-snake", this.points);
+          if (this.points > store.get(bk("egg-snake"))) store.set(bk("egg-snake"), this.points);
           info("Game over. Press Space or tap Play again"); again(true);
-          score("Score " + this.points + " · Best " + store.get("egg-snake"));
+          score("Score " + this.points + " · Best " + store.get(bk("egg-snake")));
         },
         steer(dx, dy) {
           if (this.over) return;
@@ -212,8 +232,10 @@
       const memEl = $("#mem");
       const memory = {
         start() {
-          const sym = ["🌌", "🕳️", "🚀", "🪐", "🌙", "⭐", "🎧", "🎨"];
+          this.pairs = byLv([4, 6, 8, 10, 12]);
+          const sym = ["🌌", "🕳️", "🚀", "🪐", "🌙", "⭐", "🎧", "🎨", "🛸", "☄️", "🔭", "🌍"].slice(0, this.pairs);
           this.cards = [...sym, ...sym].sort(() => Math.random() - 0.5);
+          memEl.style.gridTemplateColumns = "repeat(" + ({ 8: 4, 12: 4, 16: 4, 20: 5, 24: 6 })[this.cards.length] + ", 1fr)";
           this.open = []; this.moves = 0; this.found = 0; this.lock = false; again(false);
           memEl.innerHTML = "";
           this.cards.forEach((s, i) => {
@@ -222,8 +244,8 @@
             b.addEventListener("click", () => this.flip(i, b));
             memEl.appendChild(b);
           });
-          info("Find all 8 pairs");
-          const best = store.get("egg-mem");
+          info("Find all " + this.pairs + " pairs");
+          const best = store.get(bk("egg-mem"));
           score("Moves 0" + (best ? " · Best " + best : ""));
         },
         stop() {},
@@ -236,9 +258,9 @@
           if (this.cards[i1] === this.cards[i2]) {
             [b1, b2].forEach((x) => { x.classList.remove("up"); x.classList.add("done"); });
             this.open = []; this.found++;
-            if (this.found === 8) {
-              const best = store.get("egg-mem");
-              if (!best || this.moves < best) store.set("egg-mem", this.moves);
+            if (this.found === this.pairs) {
+              const best = store.get(bk("egg-mem"));
+              if (!best || this.moves < best) store.set(bk("egg-mem"), this.moves);
               info("All pairs found. Press Space or tap Play again"); again(true);
             }
           } else {
@@ -248,10 +270,10 @@
               this.open = []; this.lock = false;
             }, 750);
           }
-          const best = store.get("egg-mem");
+          const best = store.get(bk("egg-mem"));
           score("Moves " + this.moves + (best ? " · Best " + best : ""));
         },
-        key(k) { if ((k === " " || k === "enter") && this.found === 8) { this.start(); return true; } return false; }
+        key(k) { if ((k === " " || k === "enter") && this.found === this.pairs) { this.start(); return true; } return false; }
       };
 
       /* ---------- REACTION ---------- */
@@ -294,7 +316,7 @@
       /* ---------- PADDLE ---------- */
       const pong = {
         start() { again(false); this.p = this.c = H / 2 - 30; this.s = [0, 0]; this.over = false; this.running = false; this.serve(1); info("Move with ↑ ↓ or drag. First to 5"); score("You 0 · CPU 0"); loop(this); },
-        serve(d) { this.b = { x: W / 2, y: H / 2, vx: 3.2 * d, vy: (Math.random() * 2 - 1) * 2.4 }; },
+        serve(d) { this.b = { x: W / 2, y: H / 2, vx: 3.2 * d * P(), vy: (Math.random() * 2 - 1) * 2.4 * P() }; },
         stop() { cancelAnimationFrame(this.raf); },
         drag(x, y) { if (this.over) return; this.p = clamp(y - 30, 0, H - 60); this.running = true; },
         step() {
@@ -303,11 +325,11 @@
           if (!this.running) { if (up || dn) this.running = true; else return; }
           this.p = clamp(this.p + (dn ? 5 : 0) - (up ? 5 : 0), 0, H - 60);
           const b = this.b;
-          this.c += clamp(b.y - 30 - this.c, -3, 3);
+          this.c += clamp(b.y - 30 - this.c, -3 * P(), 3 * P());
           b.x += b.vx; b.y += b.vy;
           if (b.y < 4 || b.y > H - 4) b.vy *= -1;
-          if (b.vx < 0 && b.x < 22 && b.x > 10 && b.y > this.p && b.y < this.p + 60) { b.vx *= -1.06; b.vy = clamp(b.vy + (b.y - this.p - 30) / 10, -5, 5); }
-          if (b.vx > 0 && b.x > W - 22 && b.x < W - 10 && b.y > this.c && b.y < this.c + 60) { b.vx *= -1.06; b.vy = clamp(b.vy + (b.y - this.c - 30) / 10, -5, 5); }
+          if (b.vx < 0 && b.x < 22 && b.x > 10 && b.y > this.p && b.y < this.p + 60) { b.vx *= -1.06; b.vy = clamp(b.vy + (b.y - this.p - 30) / 10, -5 * P(), 5 * P()); }
+          if (b.vx > 0 && b.x > W - 22 && b.x < W - 10 && b.y > this.c && b.y < this.c + 60) { b.vx *= -1.06; b.vy = clamp(b.vy + (b.y - this.c - 30) / 10, -5 * P(), 5 * P()); }
           if (b.x < 0 || b.x > W) {
             this.s[b.x < 0 ? 1 : 0]++;
             score("You " + this.s[0] + " · CPU " + this.s[1]);
@@ -336,7 +358,7 @@
           for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) this.bricks.push({ x: c * 50 + 5, y: r * 18 + 30, r, a: true });
           this.reset(); info("← → or drag. Space launches"); score("Score 0 · Lives 3"); loop(this);
         },
-        reset() { this.running = false; this.b = { x: this.x + 30, y: H - 24, vx: 2.6 * (Math.random() < 0.5 ? -1 : 1), vy: -3.4 }; },
+        reset() { this.running = false; this.b = { x: this.x + 30, y: H - 24, vx: 2.6 * P() * (Math.random() < 0.5 ? -1 : 1), vy: -3.4 * P() }; },
         stop() { cancelAnimationFrame(this.raf); },
         drag(x) { if (this.over) return; this.x = clamp(x - 30, 0, W - 60); this.running = true; },
         step() {
@@ -348,7 +370,7 @@
           b.x += b.vx; b.y += b.vy;
           if (b.x < 4 || b.x > W - 4) b.vx *= -1;
           if (b.y < 4) b.vy *= -1;
-          if (b.vy > 0 && b.y > H - 22 && b.y < H - 10 && b.x > this.x && b.x < this.x + 60) { b.vy *= -1; b.vx = clamp((b.x - this.x - 30) / 7, -4.5, 4.5); }
+          if (b.vy > 0 && b.y > H - 22 && b.y < H - 10 && b.x > this.x && b.x < this.x + 60) { b.vy *= -1; b.vx = clamp((b.x - this.x - 30) / 7 * P(), -4.5 * P(), 4.5 * P()); }
           for (const k of this.bricks) {
             if (k.a && b.x > k.x && b.x < k.x + 45 && b.y > k.y && b.y < k.y + 14) {
               k.a = false; b.vy *= -1; this.pts += 10; score("Score " + this.pts + " · Lives " + this.lives); break;
@@ -383,7 +405,7 @@
           clearInterval(this.t);
           this.g = Array.from({ length: 20 }, () => Array(10).fill(0));
           this.lines = 0; this.over = false; this.run = false; again(false); this.spawn();
-          info("← → move, ↑ rotate, ↓ drop, Space slams"); score("Lines 0 · Best " + store.get("egg-tet")); this.draw();
+          info("← → move, ↑ rotate, ↓ drop, Space slams"); score("Lines 0 · Best " + store.get(bk("egg-tet"))); this.draw();
         },
         stop() { clearInterval(this.t); },
         spawn() {
@@ -392,20 +414,20 @@
           if (this.hit(this.m, this.x, this.y)) this.end();
         },
         hit(m, x, y) { return m.some((r, j) => r.some((v, i) => v && (x + i < 0 || x + i > 9 || y + j > 19 || this.g[y + j][x + i]))); },
-        go() { clearInterval(this.t); this.t = setInterval(() => { this.drop(); this.draw(); }, Math.max(100, 550 - this.lines * 15)); },
+        go() { clearInterval(this.t); this.t = setInterval(() => { this.drop(); this.draw(); }, Math.max(100, 550 - this.lines * 15) / P()); },
         drop() { if (!this.hit(this.m, this.x, this.y + 1)) this.y++; else this.lock(); },
         lock() {
           this.m.forEach((r, j) => r.forEach((v, i) => { if (v) this.g[this.y + j][this.x + i] = this.k; }));
           this.g = this.g.filter((r) => r.some((v) => !v));
           const n = 20 - this.g.length;
           for (let i = 0; i < n; i++) this.g.unshift(Array(10).fill(0));
-          if (n) { this.lines += n; this.go(); score("Lines " + this.lines + " · Best " + store.get("egg-tet")); }
+          if (n) { this.lines += n; this.go(); score("Lines " + this.lines + " · Best " + store.get(bk("egg-tet"))); }
           this.spawn();
         },
         end() {
           clearInterval(this.t); this.over = true;
-          if (this.lines > store.get("egg-tet")) store.set("egg-tet", this.lines);
-          info("Game over. Press Space or tap Play again"); again(true); score("Lines " + this.lines + " · Best " + store.get("egg-tet"));
+          if (this.lines > store.get(bk("egg-tet"))) store.set(bk("egg-tet"), this.lines);
+          info("Game over. Press Space or tap Play again"); again(true); score("Lines " + this.lines + " · Best " + store.get(bk("egg-tet")));
         },
         key(k) {
           if (this.over) { if (k === " " || k === "enter") { this.start(); return true; } return false; }
@@ -596,26 +618,26 @@
       const runner = {
         start() {
           again(false); this.y = 0; this.vy = 0; this.obs = []; this.speed = 5; this.dist = 0; this.run = false; this.over = false;
-          info("Space, ↑ or tap to jump"); score("Score 0 · Best " + store.get("egg-run")); loop(this);
+          info("Space, ↑ or tap to jump"); score("Score 0 · Best " + store.get(bk("egg-run"))); loop(this);
         },
         stop() { cancelAnimationFrame(this.raf); },
         pts() { return Math.floor(this.dist / 10); },
-        jump() { this.run = true; if (this.y === 0) { this.vy = 12.5; beep(520, 90, "triangle"); } },
+        jump() { this.run = true; if (this.y === 0) { this.vy = 12.5 * P(); beep(520, 90, "triangle"); } },
         step() {
           if (!this.run || this.over) return;
-          this.vy -= 0.65; this.y = Math.max(0, this.y + this.vy);
+          this.vy -= 0.65 * P() * P(); this.y = Math.max(0, this.y + this.vy);
           if (this.y === 0) this.vy = Math.max(0, this.vy);
-          this.speed = Math.min(11, 5 + this.dist / 1500); this.dist += this.speed;
+          const base = Math.min(11, 5 + this.dist / 1500); this.speed = base * P(); this.dist += this.speed;
           const last = this.obs[this.obs.length - 1];
-          if (!last || last.x < S - last.gap) this.obs.push({ x: S + 10, w: rnd(16, 30), h: rnd(22, 48), gap: rnd(160, 280) + this.speed * 22 });
+          if (!last || last.x < S - last.gap) this.obs.push({ x: S + 10, w: rnd(16, 30), h: rnd(22, 48), gap: rnd(160, 280) + base * 22 });
           this.obs.forEach((o) => { o.x -= this.speed; });
           this.obs = this.obs.filter((o) => o.x + o.w > -10);
           for (const o of this.obs) if (60 + 21 > o.x && 60 + 3 < o.x + o.w && this.y < o.h - 2) return this.end();
-          score("Score " + this.pts() + " · Best " + store.get("egg-run"));
+          score("Score " + this.pts() + " · Best " + store.get(bk("egg-run")));
         },
         end() {
           this.over = true; this.overT = performance.now(); beep(140, 300, "square");
-          better("egg-run", this.pts()); score("Score " + this.pts() + " · Best " + store.get("egg-run"));
+          better(bk("egg-run"), this.pts()); score("Score " + this.pts() + " · Best " + store.get(bk("egg-run")));
           info("Game over. Press Space or tap Play again"); again(true);
         },
         draw() {
@@ -641,30 +663,30 @@
       /* ---------- FLYER (fly through the gaps) ---------- */
       const flyer = {
         start() {
-          again(false); this.y = 200; this.vy = 0; this.pipes = []; this.pts = 0; this.run = false; this.over = false; this.f = 0;
+          again(false); this.y = 200; this.vy = 0; this.pipes = []; this.pts = 0; this.run = false; this.over = false; this.f = 95; this.gap = byLv([190, 165, 140, 125, 110]);
           this.stars = Array.from({ length: 50 }, () => ({ x: rnd(0, S), y: rnd(0, S), z: rnd(0.2, 1) }));
           info("Space, ↑ or tap to fly up"); this.sc(); loop(this);
         },
         stop() { cancelAnimationFrame(this.raf); },
-        sc() { score("Score " + this.pts + " · Best " + store.get("egg-fly")); },
-        flap() { this.run = true; this.vy = -6.8; },
+        sc() { score("Score " + this.pts + " · Best " + store.get(bk("egg-fly"))); },
+        flap() { this.run = true; this.vy = -6.8 * P(); },
         step() {
           this.stars.forEach((s) => { s.x -= s.z * (this.over ? 0.2 : 1.2); if (s.x < 0) s.x += S; });
           if (!this.run || this.over) return;
-          this.vy = Math.min(9, this.vy + 0.38); this.y += this.vy; this.f++;
-          if (this.f % 95 === 1) this.pipes.push({ x: S, gy: rnd(60, S - 60 - 140), done: false });
+          this.vy = Math.min(9 * P(), this.vy + 0.38 * P() * P()); this.y += this.vy; this.f += P();
+          if (this.f >= 95) { this.f -= 95; this.pipes.push({ x: S, gy: rnd(60, S - 60 - this.gap), done: false }); }
           this.pipes.forEach((p) => {
-            p.x -= 2.6;
+            p.x -= 2.6 * P();
             if (!p.done && p.x + 50 < 100) { p.done = true; this.pts++; this.sc(); beep(660, 80, "triangle"); }
           });
           this.pipes = this.pipes.filter((p) => p.x > -60);
           const r = 11;
           if (this.y < r || this.y > S - r) return this.end();
-          for (const p of this.pipes) if (100 + r > p.x && 100 - r < p.x + 50 && (this.y - r < p.gy || this.y + r > p.gy + 140)) return this.end();
+          for (const p of this.pipes) if (100 + r > p.x && 100 - r < p.x + 50 && (this.y - r < p.gy || this.y + r > p.gy + this.gap)) return this.end();
         },
         end() {
           this.over = true; this.overT = performance.now(); beep(140, 300, "square");
-          better("egg-fly", this.pts); this.sc();
+          better(bk("egg-fly"), this.pts); this.sc();
           info("Crashed. Press Space or tap Play again"); again(true);
         },
         draw() {
@@ -672,7 +694,7 @@
           sc.fillStyle = css("--text");
           this.stars.forEach((s) => { sc.globalAlpha = s.z * 0.6; sc.fillRect(s.x, s.y, 2, 2); });
           sc.globalAlpha = 1; sc.fillStyle = css("--c2");
-          this.pipes.forEach((p) => { rr(p.x, -10, 50, p.gy + 10, 8); sc.fill(); rr(p.x, p.gy + 140, 50, S, 8); sc.fill(); });
+          this.pipes.forEach((p) => { rr(p.x, -10, 50, p.gy + 10, 8); sc.fill(); rr(p.x, p.gy + this.gap, 50, S, 8); sc.fill(); });
           sc.save(); sc.translate(100, this.y); sc.rotate(clamp(this.vy / 12, -0.5, 0.8));
           sc.fillStyle = css("--c1"); sc.shadowColor = css("--c1"); sc.shadowBlur = 14;
           sc.beginPath(); sc.moveTo(14, 0); sc.lineTo(-11, -10); sc.lineTo(-6, 0); sc.lineTo(-11, 10); sc.closePath(); sc.fill();
@@ -695,20 +717,20 @@
           info("Hit the glowing targets. Tap, click or keys 1–9"); this.sc(); loop(this);
         },
         stop() { cancelAnimationFrame(this.raf); },
-        sc() { score("Hits " + this.hits + " · Best " + store.get("egg-whack")); },
-        go() { const t = performance.now(); this.run = true; this.endAt = t + 30000; this.next = t + 400; },
+        sc() { score("Hits " + this.hits + " · Best " + store.get(bk("egg-whack"))); },
+        go() { const t = performance.now(); this.run = true; this.endAt = t + 30000; this.next = t + 400 / P(); },
         step() {
           if (!this.run) return;
           const t = performance.now();
           if (t > this.endAt) {
             this.run = false; this.over = true; this.overT = t; this.mole = null;
-            better("egg-whack", this.hits); this.sc();
+            better(bk("egg-whack"), this.hits); this.sc();
             info("Time! Press Space or tap Play again"); again(true); return;
           }
-          if (this.mole && t > this.mole.until) { this.mole = null; this.next = t + 250; }
+          if (this.mole && t > this.mole.until) { this.mole = null; this.next = t + 250 / P(); }
           if (!this.mole && t > this.next) {
             let i; do { i = Math.floor(Math.random() * 9); } while (i === this.last);
-            this.last = i; this.mole = { i, from: t, until: t + Math.max(420, 950 - this.hits * 18) };
+            this.last = i; this.mole = { i, from: t, until: t + Math.max(420, 950 - this.hits * 18) / P() };
           }
         },
         hit(i) {
@@ -716,7 +738,7 @@
           if (!this.run) { this.go(); return; }
           if (this.mole && this.mole.i === i) {
             const t = performance.now();
-            this.hits++; this.fx.push({ i, t }); this.mole = null; this.next = t + 180; this.sc();
+            this.hits++; this.fx.push({ i, t }); this.mole = null; this.next = t + 180 / P(); this.sc();
             beep(700 + Math.min(this.hits, 30) * 10, 90, "triangle");
           }
         },
@@ -762,15 +784,15 @@
         cols: ["#00EEFF", "#2EEBAA", "#FFC531", "#FF4D4D"], tones: [330, 392, 494, 587], ts: [],
         start() {
           this.stop(); again(false); this.seq = []; this.pos = 0; this.lit = -1; this.state = "idle";
-          info("Watch, then repeat. Tap the pads or keys 1–4"); score("Round 0 · Best " + store.get("egg-echo")); this.draw();
+          info("Watch, then repeat. Tap the pads or keys 1–4"); score("Round 0 · Best " + store.get(bk("egg-echo"))); this.draw();
         },
         stop() { this.ts.forEach(clearTimeout); this.ts = []; },
         later(fn, ms) { this.ts.push(setTimeout(fn, ms)); },
         flash(i, ms) { this.lit = i; beep(this.tones[i], ms); this.draw(); this.later(() => { this.lit = -1; this.draw(); }, ms); },
         round() {
           this.seq.push(Math.floor(Math.random() * 4)); this.pos = 0; this.state = "show";
-          info("Watch…"); score("Round " + this.seq.length + " · Best " + store.get("egg-echo"));
-          const gap = Math.max(260, 600 - this.seq.length * 20);
+          info("Watch…"); score("Round " + this.seq.length + " · Best " + store.get(bk("egg-echo")));
+          const gap = Math.max(260, 600 - this.seq.length * 20) / P();
           this.seq.forEach((p, n) => this.later(() => this.flash(p, gap * 0.7), 500 + n * gap));
           this.later(() => { this.state = "input"; info("Your turn"); }, 500 + this.seq.length * gap);
           this.draw();
@@ -781,8 +803,8 @@
           if (i === this.seq[this.pos]) {
             this.flash(i, 220); this.pos++;
             if (this.pos === this.seq.length) {
-              this.state = "show"; better("egg-echo", this.seq.length);
-              score("Round " + this.seq.length + " · Best " + store.get("egg-echo"));
+              this.state = "show"; better(bk("egg-echo"), this.seq.length);
+              score("Round " + this.seq.length + " · Best " + store.get(bk("egg-echo")));
               this.later(() => this.round(), 700);
             }
           } else {
@@ -818,9 +840,9 @@
           this.nextWave(); info("← → turn, ↑ thrust, Space fires. Touch: hold to steer and fire"); this.sc(); loop(this);
         },
         stop() { cancelAnimationFrame(this.raf); },
-        sc() { score("Score " + this.pts + " · Lives " + this.lives + " · Best " + store.get("egg-rocks")); },
+        sc() { score("Score " + this.pts + " · Lives " + this.lives + " · Best " + store.get(bk("egg-rocks"))); },
         rock(x, y, r) {
-          const sp = rnd(0.6, 1.3) * (1 + (40 - r) / 30) * (1 + this.wave * 0.08), a = rnd(0, Math.PI * 2);
+          const sp = rnd(0.6, 1.3) * (1 + (40 - r) / 30) * (1 + this.wave * 0.08) * P(), a = rnd(0, Math.PI * 2);
           return { x, y, r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k: Array.from({ length: 10 }, () => rnd(0.75, 1.15)), rot: 0, spin: rnd(-0.02, 0.02) };
         },
         nextWave() {
@@ -876,7 +898,7 @@
         die() {
           this.boom(this.ship.x, this.ship.y, 24); this.lives--; beep(80, 500, "sawtooth");
           if (this.lives <= 0) {
-            this.over = true; this.overT = performance.now(); better("egg-rocks", this.pts);
+            this.over = true; this.overT = performance.now(); better(bk("egg-rocks"), this.pts);
             info("Game over. Press Space or tap Play again"); again(true);
           } else Object.assign(this.ship, { x: 200, y: 200, vx: 0, vy: 0, a: -Math.PI / 2, inv: 150 });
           this.sc();
@@ -918,14 +940,14 @@
         start() {
           clearInterval(this.tm); again(false);
           this.c = Array.from({ length: 81 }, () => ({ m: false, o: false, f: false, n: 0 }));
-          this.first = true; this.over = false; this.cx = 4; this.cy = 4; this.kb = false; this.t0 = 0; this.fin = null; this.boom = -1;
+          this.first = true; this.over = false; this.cx = 4; this.cy = 4; this.kb = false; this.t0 = 0; this.fin = null; this.boom = -1; this.M = byLv([6, 8, 10, 14, 18]);
           info("Tap to dig. Long-press or right-click to flag. Keys: arrows, Space digs, F flags"); this.sc(); this.draw();
         },
         stop() { clearInterval(this.tm); },
         secs() { return this.fin !== null ? this.fin : this.t0 ? Math.floor((performance.now() - this.t0) / 1000) : 0; },
         sc() {
-          const b = store.get("egg-mines"), f = this.c.filter((c) => c.f).length;
-          score("Flags " + f + "/10 · " + this.secs() + "s" + (b ? " · Best " + b + "s" : ""));
+          const b = store.get(bk("egg-mines")), f = this.c.filter((c) => c.f).length;
+          score("Flags " + f + "/" + this.M + " · " + this.secs() + "s" + (b ? " · Best " + b + "s" : ""));
         },
         nb(i) {
           const x = i % 9, y = Math.floor(i / 9), out = [];
@@ -938,7 +960,7 @@
         plant(safe) {
           const ban = new Set([safe, ...this.nb(safe)]);
           let n = 0;
-          while (n < 10) { const i = Math.floor(Math.random() * 81); if (!ban.has(i) && !this.c[i].m) { this.c[i].m = true; n++; } }
+          while (n < this.M) { const i = Math.floor(Math.random() * 81); if (!ban.has(i) && !this.c[i].m) { this.c[i].m = true; n++; } }
           this.c.forEach((c, i) => { c.n = this.nb(i).filter((j) => this.c[j].m).length; });
         },
         open(i) {
@@ -971,7 +993,7 @@
         check() {
           if (!this.over && this.c.every((c) => c.m || c.o)) {
             this.fin = this.secs(); this.over = true; clearInterval(this.tm);
-            better("egg-mines", this.fin, true);
+            better(bk("egg-mines"), this.fin, true);
             this.c.forEach((c) => { if (c.m) c.f = true; });
             info("Cleared in " + this.fin + "s! Press Space or tap Play again"); again(true);
           }
@@ -1029,7 +1051,7 @@
           this.ox = 30; this.oy = 40 + Math.min(this.wave - 1, 4) * 10; this.dir = 1; this.last = 0; this.shot = null; this.bombs = []; this.frame = 0;
         },
         stop() { cancelAnimationFrame(this.raf); },
-        sc() { score("Score " + this.pts + " · Lives " + this.lives + " · Best " + store.get("egg-inv")); },
+        sc() { score("Score " + this.pts + " · Lives " + this.lives + " · Best " + store.get(bk("egg-inv"))); },
         step() {
           if (this.over) return;
           const t = performance.now();
@@ -1039,18 +1061,18 @@
           if (fire && !this.shot) { this.shot = { x: this.px + 12, y: S - 40 }; beep(900, 60, "square"); }
           if (this.shot) { this.shot.y -= 8; if (this.shot.y < 0) this.shot = null; }
           const alive = this.al.filter((a) => a.a);
-          const iv = Math.max(60, 650 - (32 - alive.length) * 18 - this.wave * 40);
+          const iv = Math.max(60, 650 - (32 - alive.length) * 18 - this.wave * 40) / P();
           if (t - this.last > iv) {
             this.last = t; this.frame ^= 1;
             const xs = alive.map((a) => this.ox + a.c * 36), minX = Math.min(...xs), maxX = Math.max(...xs) + 24;
             if ((this.dir > 0 && maxX + 10 > S) || (this.dir < 0 && minX - 10 < 0)) { this.dir *= -1; this.oy += 14; }
             else this.ox += this.dir * 10;
-            if (alive.length && Math.random() < 0.5 + this.wave * 0.05) {
+            if (alive.length && Math.random() < Math.min(0.9, (0.5 + this.wave * 0.05) * P())) {
               const a = alive[Math.floor(Math.random() * alive.length)];
               this.bombs.push({ x: this.ox + a.c * 36 + 12, y: this.oy + a.r * 30 + 24 });
             }
           }
-          this.bombs.forEach((b) => { b.y += 3.2 + this.wave * 0.2; });
+          this.bombs.forEach((b) => { b.y += (3.2 + this.wave * 0.2) * P(); });
           this.bombs = this.bombs.filter((b) => b.y < S);
           if (this.shot) for (const a of alive) {
             const ax = this.ox + a.c * 36, ay = this.oy + a.r * 30;
@@ -1067,7 +1089,7 @@
           if (!this.al.some((a) => a.a)) { this.pts += 100; this.newWave(); this.sc(); }
         },
         end() {
-          this.over = true; this.overT = performance.now(); better("egg-inv", this.pts); this.sc();
+          this.over = true; this.overT = performance.now(); better(bk("egg-inv"), this.pts); this.sc();
           info("Game over. Press Space or tap Play again"); again(true);
         },
         draw() {
@@ -1104,14 +1126,14 @@
           this.b = [...Array(15).keys()].map((i) => i + 1).concat(0); this.moves = 0; this.over = false;
           /* shuffle with random legal moves so the puzzle is always solvable */
           let e = 15, prev = -1;
-          for (let n = 0; n < 250; n++) {
+          for (let n = 0, moves = byLv([12, 30, 80, 160, 250]); n < moves; n++) {
             const opts = this.adj(e).filter((j) => j !== prev), j = opts[Math.floor(Math.random() * opts.length)];
             [this.b[e], this.b[j]] = [this.b[j], this.b[e]]; prev = e; e = j;
           }
           info("Tap a tile next to the gap, swipe, or use the arrows"); this.sc(); this.draw();
         },
         stop() {},
-        sc() { const b = store.get("egg-slide"); score("Moves " + this.moves + (b ? " · Best " + b : "")); },
+        sc() { const b = store.get(bk("egg-slide")); score("Moves " + this.moves + (b ? " · Best " + b : "")); },
         adj(e) {
           const x = e % 4, y = Math.floor(e / 4), o = [];
           if (x > 0) o.push(e - 1); if (x < 3) o.push(e + 1); if (y > 0) o.push(e - 4); if (y < 3) o.push(e + 4);
@@ -1127,7 +1149,7 @@
           for (let g = e; g !== i; g += step) this.b[g] = this.b[g + step];
           this.b[i] = 0; this.moves++;
           if (this.b.every((v, k) => v === (k === 15 ? 0 : k + 1))) {
-            this.over = true; better("egg-slide", this.moves, true); beep(660, 400, "triangle");
+            this.over = true; better(bk("egg-slide"), this.moves, true); beep(660, 400, "triangle");
             info("Solved: " + this.cv.name + "! Press Space or tap Play again"); again(true); link(this.cv);
           }
           this.sc(); this.draw();
@@ -1177,10 +1199,10 @@
           this.cv = pool[Math.floor(Math.random() * pool.length)];
           const others = COVERS.filter((c) => c !== this.cv).sort(() => Math.random() - 0.5).slice(0, 3);
           this.opts = [this.cv, ...others].sort(() => Math.random() - 0.5);
-          this.zoom = rnd(0.28, 0.42); this.fx = Math.random(); this.fy = Math.random();
+          this.zoom = rnd(...byLv([[0.6, 0.8], [0.45, 0.6], [0.28, 0.42], [0.18, 0.28], [0.1, 0.18]])); this.fx = Math.random(); this.fy = Math.random();
           this.sc(); this.draw();
         },
-        sc() { score("Round " + Math.min(this.n, 10) + "/10 · Correct " + this.right + " · Best " + store.get("egg-guess")); },
+        sc() { score("Round " + Math.min(this.n, 10) + "/10 · Correct " + this.right + " · Best " + store.get(bk("egg-guess"))); },
         answer(i) {
           if (this.over || this.pick !== null || !this.opts[i]) return;
           this.pick = i;
@@ -1189,7 +1211,7 @@
           link(this.cv); this.sc(); this.draw();
           this.tm = setTimeout(() => {
             if (this.n >= 10) {
-              this.over = true; better("egg-guess", this.right); this.sc();
+              this.over = true; better(bk("egg-guess"), this.right); this.sc();
               info("You got " + this.right + "/10. Press Space or tap Play again"); again(true); this.draw();
             } else this.next();
           }, ok ? 900 : 1600);
@@ -1241,14 +1263,15 @@
         tok: 0,
         start() {
           again(false); this.tok++; this.lv = 0; this.total = 0; this.over = false; this.final = 0; this.level();
-          info("Tap the stars in order: 1, 2, 3… Wrong taps cost 2 seconds"); loop(this);
+          this.decoys = byLv([3, 6, 10, 14, 18]); this.penalty = byLv([500, 1000, 2000, 3000, 4000]);
+          info("Tap the stars in order: 1, 2, 3… Wrong taps cost " + this.penalty / 1000 + "s"); loop(this);
         },
         stop() { cancelAnimationFrame(this.raf); this.tok++; },
         level() {
           const L = SKY[this.lv];
           this.pts = L.p.map(([x, y]) => ({ x: 40 + x * 320, y: 40 + y * 320 }));
           this.dec = [];
-          for (let guard = 0; this.dec.length < 10 && guard < 500; guard++) {
+          for (let guard = 0; this.dec.length < this.decoys && guard < 500; guard++) {
             const d = { x: rnd(20, 380), y: rnd(20, 380) };
             if ([...this.pts, ...this.dec].every((p) => Math.hypot(p.x - d.x, p.y - d.y) > 46)) this.dec.push(d);
           }
@@ -1270,16 +1293,16 @@
                 if (this.lv >= SKY.length) this.finish(); else this.level();
               }, 1100);
             }
-          } else if (i >= 0 || this.dec.some(near)) { this.pen += 2000; this.shake = 12; beep(140, 200, "square"); }
+          } else if (i >= 0 || this.dec.some(near)) { this.pen += this.penalty; this.shake = 12; beep(140, 200, "square"); }
         },
         finish() {
           this.over = true; this.final = Math.round(this.total / 100) / 10;
-          better("egg-stars", this.final, true);
+          better(bk("egg-stars"), this.final, true);
           info("All constellations drawn in " + this.final + "s. Press Space or tap Play again"); again(true);
         },
         step() {
           if (this.shake > 0) this.shake--;
-          const b = store.get("egg-stars");
+          const b = store.get(bk("egg-stars"));
           score("Sky " + Math.min(this.lv + 1, SKY.length) + "/" + SKY.length + " · " + (this.over ? this.final : this.time()).toFixed(1) + "s" + (b ? " · Best " + b + "s" : ""));
         },
         draw() {
@@ -1321,8 +1344,23 @@
         const box = boxOf[name] || name;
         ["snake", "memory", "react", "arc", "tet", "sq"].forEach((g) => { $("#g-" + g).hidden = g !== box; });
         document.querySelectorAll("[data-game]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === name)));
+        $("#egg-diff").hidden = NO_DIFF.includes(name);
         current.start();
       }
+      const NO_DIFF = ["react", "merge"];   /* games where difficulty doesn't apply */
+      const dSlider = $("#diff");
+      let dPointer = false;
+      const setLv = (v) => { LV = v; dSlider.value = v; $("#diff-name").textContent = LEVELS[v]; };
+      setLv(LV);
+      dSlider.addEventListener("pointerdown", () => { dPointer = true; });
+      dSlider.addEventListener("input", () => { $("#diff-name").textContent = LEVELS[dSlider.value]; });
+      dSlider.addEventListener("change", () => {
+        setLv(Number(dSlider.value));
+        try { localStorage.setItem("egg-diff", LV); } catch (e) {}
+        current.stop(); current.start();          /* restart so the new level applies */
+        if (dPointer) dSlider.blur();             /* mouse/touch: hand the arrow keys back to the game */
+        dPointer = false;
+      });
       /* after a mouse/touch click, drop focus from the tab so Space goes to the game instead of re-clicking the tab */
       document.querySelectorAll("[data-game]").forEach((b) => b.addEventListener("click", (e) => { show(b.dataset.game); if (e.detail) b.blur(); }));
       $("#egg-again").addEventListener("click", () => current.start());
@@ -1332,6 +1370,7 @@
         const k = e.key.toLowerCase();
         held[k] = true;
         if (e.target.closest && e.target.closest("[data-game], a, #egg-again") && (k === " " || k === "enter")) return;
+        if (e.target === dSlider) return;   /* arrow keys on the focused slider change the level */
         if (e.target === rb && (k === " " || k === "enter")) return; /* the button's own click handles it */
         if (current.key(k)) e.preventDefault();
       });
