@@ -35,6 +35,7 @@ let isDark = true;
 try { isDark = localStorage.getItem("theme") !== "light"; } catch (e) {}
 
 function applyTheme() {
+  document.documentElement.classList.toggle("light-mode", !isDark);
   document.body.classList.toggle("light-mode", !isDark);
   const set = isDark ? ICONS.dark : ICONS.light;
   if (icon) icon.src = set.icon;

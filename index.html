@@ -4,7 +4,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Homepage - MassimilianoPresenza.nl</title>
+  <title>Massimiliano Presenza – Interactive Media &amp; UX/UI Portfolio</title>
+  <meta name="description" content="Portfolio of Massimiliano Presenza, Communication &amp; Multimedia Design student at ZUYD Maastricht. Looking for an internship from February 2027 in interactive media, creative technology or UX/UI.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://massimilianopresenza.nl/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Massimiliano Presenza">
+  <meta property="og:title" content="Massimiliano Presenza – Interactive Media &amp; UX/UI Portfolio">
+  <meta property="og:description" content="Portfolio of Massimiliano Presenza, Communication &amp; Multimedia Design student at ZUYD Maastricht. Looking for an internship from February 2027 in interactive media, creative technology or UX/UI.">
+  <meta property="og:url" content="https://massimilianopresenza.nl/">
+  <meta property="og:image" content="https://massimilianopresenza.nl/assets/og/default.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light-mode")}catch(e){}</script>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -18,7 +31,7 @@
   <!-- NAVBAR -->
   <header class="navbar">
     <a href="index.html" class="logo-box">
-      <img src="assets/logo.svg" alt="logo" class="logo-img">
+      <img src="assets/logo.svg" alt="" class="logo-img">
       <div class="logo-naam">massimiliano</div>
     </a>
     <nav class="nav-links">
@@ -27,9 +40,9 @@
       <a href="Connect.html">Get in Touch</a>
       <a href="about.html">About me</a>
     </nav>
-    <div class="theme-toggle" onclick="toggleTheme()">
-      <img src="assets/icon-theme-sun.svg" alt="Toggle Theme" id="theme-icon">
-    </div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <img src="assets/icon-theme-sun.svg" alt="" id="theme-icon">
+    </button>
   </header>
 
   <!-- HERO -->
@@ -50,7 +63,7 @@
     </div>
 
     <div class="image-container">
-      <img src="assets/portrait-home.webp" alt="profilefoto" class="profile-image">
+      <img src="assets/portrait-home.webp" alt="Portrait of Massimiliano Presenza" class="profile-image" width="800" height="1067" fetchpriority="high">
       needs to be updated to a more "Professional" photo, but this is a placeholder for now.
     </div>
   </section>
@@ -94,7 +107,7 @@
         <div class="skill" data-cat="3d"><div class="skill-top">Character movement <em>10 weeks</em></div><div class="bar-track"><div class="bar-fill" style="--w:0.45"></div></div></div>
         <div class="skill" data-cat="3d"><div class="skill-top">Weapon &amp; item interaction <em>10 weeks</em></div><div class="bar-track"><div class="bar-fill" style="--w:0.4"></div></div></div>
         <div class="skill" data-cat="3d"><div class="skill-top">Kinect <em>20 weeks</em></div><div class="bar-track"><div class="bar-fill" style="--w:0.45"></div></div></div>
-        <div class="skill" data-cat="3d"><div class="skill-top">Infrared Cam <em>10-15 weeks </em></div><div class="bar-track"><div class="bar-fill" style="--w:0.2"></div></div></div>
+        <div class="skill" data-cat="3d"><div class="skill-top">Infrared Cam <em>10-15 weeks</em></div><div class="bar-track"><div class="bar-fill" style="--w:0.2"></div></div></div>
       </div>
 
       <div class="exp-panel">
@@ -119,15 +132,13 @@
     <a href="all-projects.html" class="view-more">View More</a>
   </section>
 
-  <!-- Every project card is listed here. The script below shows 3 random ones on each
-       load (never the same 3 twice in a row). Without JavaScript the 3 cards that are not
-       "hidden" are shown. To add a project: copy a card. Status class: is-done or is-progress. -->
+  <!-- Recent project cards. To add a project: copy a card. Status class: is-done or is-progress. -->
   <section class="column-container">
     <div class="column-grid" id="recent-grid">
 
       <a href="project1.html" class="column-item">
         <span class="card-status is-done">Finished</span>
-        <img src="assets/project1-gen-art-album-cover.png" loading="lazy" decoding="async" alt="Gen ART Album">
+        <img src="assets/project1-gen-art-album-cover.webp" loading="lazy" decoding="async" alt="Gen ART Album" width="450" height="338">
         <div class="overlay-title gradient-text"><strong>Gen ART - Album</strong></div>
         <div class="overlay-top"></div>
         <div class="overlay-glow"></div>
@@ -135,7 +146,7 @@
 
       <!-- <a href="project2.html" class="column-item" hidden>
         <span class="card-status is-done">Finished</span>
-        <img src="assets/project2-nhm-carbon-era-background.png" loading="lazy" decoding="async" alt="App Design NHM">
+        <img src="assets/project2-nhm-carbon-era-background.webp" loading="lazy" decoding="async" alt="App Design NHM" width="450" height="338">
         <div class="overlay-title gradient-text"><strong>App - Natural History Museum</strong></div>
         <div class="overlay-top"></div>
         <div class="overlay-glow"></div>
@@ -143,7 +154,7 @@
 
       <a href="project6.html" class="column-item" hidden>
         <span class="card-status is-done">Finished</span>
-        <img src="assets/project6-fase-b-cover.jpg" loading="lazy" decoding="async" alt="TDA Fase B">
+        <img src="assets/project6-fase-b-cover.webp" loading="lazy" decoding="async" alt="TDA Fase B" width="1600" height="1204">
         <div class="overlay-title gradient-text"><strong>TDA Fase B - Touch Designer</strong></div>
         <div class="overlay-top"></div>
         <div class="overlay-glow"></div>
@@ -151,7 +162,7 @@
 
       <a href="project-ai-sponsorship-finder.html" class="column-item">
         <span class="card-status is-done">Finished</span>
-        <img src="assets/project10-sponsor-finder-cover.png" loading="lazy" decoding="async" alt="AI Sponsorship Finder">
+        <img src="assets/project10-sponsor-finder-cover.webp" loading="lazy" decoding="async" alt="AI Sponsorship Finder" width="1600" height="1200">
         <div class="overlay-title gradient-text"><strong>AI Sponsorship Finder</strong></div>
         <div class="overlay-top"></div>
         <div class="overlay-glow"></div>
@@ -159,7 +170,7 @@
 
       <a href="project-the-star.html" class="column-item">
         <span class="card-status is-done">Finished</span>
-        <img src="assets/project-the-star-cover.jpg" loading="lazy" decoding="async" alt="The Star">
+        <img src="assets/project-the-star-cover.webp" loading="lazy" decoding="async" alt="The Star" width="1280" height="676">
         <div class="overlay-title gradient-text"><strong>The Star</strong></div>
         <div class="overlay-top"></div>
         <div class="overlay-glow"></div>
@@ -167,7 +178,7 @@
 
       <a href="Collabotics.html" class="column-item" >
         <span class="card-status is-done">Finished</span>
-        <img src="assets/project3-collabotics-team.webp" loading="lazy" decoding="async" alt="Collabotics">
+        <img src="assets/project3-collabotics-team.webp" loading="lazy" decoding="async" alt="Collabotics" width="1200" height="900">
         <div class="overlay-title gradient-text"><strong>Collabotics</strong></div>
         <div class="overlay-top"></div>
         <div class="overlay-glow"></div>

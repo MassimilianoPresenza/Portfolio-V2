@@ -4,7 +4,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Sponsorship Finder - Rally to Rumble - MassimilianoPresenza.nl</title>
+  <title>AI Sponsorship Finder – Rally to Rumble – Massimiliano Presenza</title>
+  <meta name="description" content="An AI assistant that finds, ranks and contacts local sponsors for the Rally to Rumble car rally in Maastricht. Built by a team of five in the minor AI for Business and Society.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://massimilianopresenza.nl/project-ai-sponsorship-finder.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Massimiliano Presenza">
+  <meta property="og:title" content="AI Sponsorship Finder – Rally to Rumble – Massimiliano Presenza">
+  <meta property="og:description" content="An AI assistant that finds, ranks and contacts local sponsors for the Rally to Rumble car rally in Maastricht. Built by a team of five in the minor AI for Business and Society.">
+  <meta property="og:url" content="https://massimilianopresenza.nl/project-ai-sponsorship-finder.html">
+  <meta property="og:image" content="https://massimilianopresenza.nl/assets/og/project-ai-sponsorship-finder.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light-mode")}catch(e){}</script>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -50,7 +63,7 @@
 <body class="project-page">
   <header class="navbar">
     <a href="index.html" class="logo-box">
-      <img src="assets/logo.svg" alt="logo" class="logo-img" />
+      <img src="assets/logo.svg" alt="" class="logo-img" />
       <div class="logo-naam">massimiliano</div>
     </a>
     <nav class="nav-links">
@@ -59,9 +72,9 @@
       <a href="Connect.html">Get in Touch</a>
       <a href="about.html">About me</a>
     </nav>
-    <div class="theme-toggle" onclick="toggleTheme()">
-      <img src="assets/icon-theme-sun.svg" alt="Toggle Theme" id="theme-icon" />
-    </div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <img src="assets/icon-theme-sun.svg" alt="" id="theme-icon" />
+    </button>
   </header>
 
   <!-- HERO -->
@@ -72,7 +85,7 @@
       <span class="project-status is-done">Page Finished</span>
       <div class="buttons project-actions"><a href="#website" class="btn animated-gradient-border">See the prototype</a></div>
     </div>
-    <figure class="project-hero-media cover-small"><img src="assets/project10-sponsor-finder-cover.png" alt="Ranked list of sponsors with match scores next to a checkered flag pattern"></figure>
+    <figure class="project-hero-media cover-small"><img src="assets/project10-sponsor-finder-cover.webp" alt="Ranked list of sponsors with match scores next to a checkered flag pattern" width="1600" height="1200" fetchpriority="high"></figure>
   </section>
 
   <!-- DESCRIPTION -->
@@ -138,23 +151,23 @@
   <section class="media-block">
     <div class="media-grid">
       <figure class="media-item is-screen" style="grid-column: 1 / -1">
-        <img src="assets/project10-sponsor-finder-dashboard.png" alt="Dashboard with next steps per sponsor, sponsor target and quick actions" loading="lazy">
+        <img src="assets/project10-sponsor-finder-dashboard.webp" alt="Dashboard with next steps per sponsor, sponsor target and quick actions" loading="lazy" width="1319" height="824">
         <figcaption>Dashboard: the next step per sponsor (approach, write a follow-up), the sponsor target, quick actions and the pipeline at a glance.</figcaption>
       </figure>
       <figure class="media-item is-screen">
-        <img src="assets/project10-sponsor-finder-discover.png" alt="Discover companies screen with city, radius dropdown and business type filters" loading="lazy">
+        <img src="assets/project10-sponsor-finder-discover.webp" alt="Discover companies screen with city, radius dropdown and business type filters" loading="lazy" width="1318" height="745">
         <figcaption>Discover: choose a city in Limburg, a radius of 5 to 50 km and business types, including car-world branches like tuning, tyres and bodywork.</figcaption>
       </figure>
       <figure class="media-item is-screen">
-        <img src="assets/project10-sponsor-finder-find.png" alt="Find sponsors screen with a ranked list, match score, value estimate and the shared company list" loading="lazy">
+        <img src="assets/project10-sponsor-finder-find.webp" alt="Find sponsors screen with a ranked list, match score, value estimate and the shared company list" loading="lazy" width="1334" height="748">
         <figcaption>Find sponsors: a ranked list with match score, value estimate and a "Why?" link, filters, and the shared company list.</figcaption>
       </figure>
       <figure class="media-item is-screen">
-        <img src="assets/project10-sponsor-finder-pipeline.png" alt="Pipeline board with a sponsor detail panel showing notes and a suggested next action" loading="lazy">
+        <img src="assets/project10-sponsor-finder-pipeline.webp" alt="Pipeline board with a sponsor detail panel showing notes and a suggested next action" loading="lazy" width="1600" height="802">
         <figcaption>Pipeline: sponsors per stage. The detail panel shows the value estimate, notes, a suggested next action and the activity history.</figcaption>
       </figure>
       <figure class="media-item is-screen">
-        <img src="assets/project10-sponsor-finder-mailing.png" alt="Mailing page with a recipient list, a message template with merge fields and sending options" loading="lazy">
+        <img src="assets/project10-sponsor-finder-mailing.webp" alt="Mailing page with a recipient list, a message template with merge fields and sending options" loading="lazy" width="1600" height="840">
         <figcaption>Mailing: one message to many sponsors with the company name filled in. Each message opens in Gmail or Outlook one by one, so the organizer still presses send.</figcaption>
       </figure>
     </div>
@@ -184,11 +197,11 @@
   <section class="media-block">
     <div class="media-grid">
       <figure class="media-item is-diagram">
-        <img src="assets/project10-sponsor-finder-architecture.png" alt="Technical architecture: web application, Overpass API, Gemini API and Supabase" loading="lazy">
+        <img src="assets/project10-sponsor-finder-architecture.webp" alt="Technical architecture: web application, Overpass API, Gemini API and Supabase" loading="lazy" width="1246" height="369">
         <figcaption>Technical architecture of the web application.</figcaption>
       </figure>
       <figure class="media-item is-diagram">
-        <img src="assets/project10-sponsor-finder-human-ai.png" alt="Division of tasks between organizer, web application and AI model" loading="lazy">
+        <img src="assets/project10-sponsor-finder-human-ai.webp" alt="Division of tasks between organizer, web application and AI model" loading="lazy" width="1246" height="562">
         <figcaption>Division of tasks: red boxes are decisions by the organizer.</figcaption>
       </figure>
     </div>
@@ -217,7 +230,7 @@
   <section class="proto">
     <div class="proto-frame" style="--proto-w: 16; --proto-h: 10" data-title="Rally to Rumble prototype website"
       data-embed="https://massimilianopre.github.io/RallyToRumble/">
-      <div class="proto-poster" style="background-image: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.65)), url('assets/project10-sponsor-finder-find.png')">
+      <div class="proto-poster" style="background-image: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.65)), url('assets/project10-sponsor-finder-find.webp')">
         <button type="button" class="proto-launch btn animated-gradient-border">Launch prototype</button>
       </div>
     </div>
@@ -341,17 +354,17 @@
     <div class="wrapper">
       <div class="boxes">
         <a href="https://www.linkedin.com/in/massimilianopresenza/">
-          <img src="assets/icon-linkedin.svg" alt="icon" />
+          <img src="assets/icon-linkedin.svg" alt="LinkedIn" />
         </a>
       </div>
       <div class="boxes">
         <a href="https://www.instagram.com/massimilianopresenza/">
-          <img src="assets/icon-instagram.svg" alt="icon" />
+          <img src="assets/icon-instagram.svg" alt="Instagram" />
         </a>
       </div>
       <div class="boxes">
         <a href="mailto:MassimilianoPresenza@gmail.com">
-          <img src="assets/icon-mail.svg" alt="icon" />
+          <img src="assets/icon-mail.svg" alt="Email" />
         </a>
       </div>
     </div>

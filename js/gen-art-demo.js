@@ -9,7 +9,7 @@
   if (!root) return;
 
   const P5_URL = "https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js";
-  const GIF_SRC = "assets/project1-gen-art-black-hole.gif";
+  const GIF_SRC = "assets/project1-gen-art-black-hole.webp";
   const AUDIO_SRC = "assets/project1-gen-art-abyss.mp3";
   const stage = root.querySelector(".demo-stage");
   const launchBtn = root.querySelector(".demo-launch");
@@ -162,7 +162,7 @@
     root.classList.add("is-live");
     gif = document.createElement("img");
     gif.className = "demo__gif"; gif.alt = "";
-    gif.onerror = () => msg("Could not find " + GIF_SRC + ". Put project1-gen-art-black-hole.gif in the assets folder.");
+    gif.onerror = () => msg("Could not find " + GIF_SRC + ". Put project1-gen-art-black-hole.webp in the assets folder.");
     gif.src = GIF_SRC;
     stage.insertBefore(gif, stage.firstChild);
     p5inst = new window.p5(sketch);

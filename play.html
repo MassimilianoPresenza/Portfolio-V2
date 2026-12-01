@@ -5,7 +5,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Secret arcade - MassimilianoPresenza.nl</title>
+  <title>Secret Arcade – Massimiliano Presenza</title>
+  <meta name="description" content="You found the secret arcade: Snake, Memory, Pong, Breakout, Tetris and more.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://massimilianopresenza.nl/play.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Massimiliano Presenza">
+  <meta property="og:title" content="Secret Arcade – Massimiliano Presenza">
+  <meta property="og:description" content="You found the secret arcade: Snake, Memory, Pong, Breakout, Tetris and more.">
+  <meta property="og:url" content="https://massimilianopresenza.nl/play.html">
+  <meta property="og:image" content="https://massimilianopresenza.nl/assets/og/default.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light-mode")}catch(e){}</script>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -60,7 +73,7 @@
 <body>
   <header class="navbar">
     <a href="index.html" class="logo-box">
-      <img src="assets/logo.svg" alt="logo" class="logo-img">
+      <img src="assets/logo.svg" alt="" class="logo-img">
       <div class="logo-naam">massimiliano</div>
     </a>
     <nav class="nav-links">
@@ -69,9 +82,9 @@
       <a href="Connect.html">Get in Touch</a>
       <a href="about.html">About me</a>
     </nav>
-    <div class="theme-toggle" onclick="toggleTheme()">
-      <img src="assets/icon-theme-sun.svg" alt="Toggle Theme" id="theme-icon">
-    </div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <img src="assets/icon-theme-sun.svg" alt="" id="theme-icon">
+    </button>
   </header>
 
   <main class="egg">
@@ -531,17 +544,17 @@
 
       /* project covers, used by Slide and Guess */
       const COVERS = [
-        { img: "assets/project1-gen-art-album-cover.png", name: "Gen ART Album", href: "project1.html" },
-        { img: "assets/project2-nhm-carbon-era-background.png", name: "NHM App", href: "project2.html" },
-        { img: "assets/project3-skills21-website.png", name: "Skills21", href: "project3.html" },
-        { img: "assets/project4-daily-paper-website.png", name: "Daily Paper", href: "project4.html" },
-        { img: "assets/project5-fase-a-cover.png", name: "TDA Fase A", href: "project5.html" },
-        { img: "assets/project6-fase-b-cover.jpg", name: "TDA Fase B", href: "project6.html" },
-        { img: "assets/project7-spline-cover.png", name: "Spline", href: "Spline.html" },
-        { img: "assets/project8-unreal-engine-cover.jpg", name: "Unreal Engine", href: "Unreal.html" },
-        { img: "assets/project-the-star-cover.jpg", name: "The Star", href: "project-the-star.html" },
+        { img: "assets/project1-gen-art-album-cover.webp", name: "Gen ART Album", href: "project1.html" },
+        { img: "assets/project2-nhm-carbon-era-background.webp", name: "NHM App", href: "project2.html" },
+        { img: "assets/project3-skills21-website.webp", name: "Skills21", href: "project3.html" },
+        { img: "assets/project4-daily-paper-website.webp", name: "Daily Paper", href: "project4.html" },
+        { img: "assets/project5-fase-a-cover.webp", name: "TDA Fase A", href: "project5.html" },
+        { img: "assets/project6-fase-b-cover.webp", name: "TDA Fase B", href: "project6.html" },
+        { img: "assets/project7-spline-cover.webp", name: "Spline", href: "Spline.html" },
+        { img: "assets/project8-unreal-engine-cover.webp", name: "Unreal Engine", href: "Unreal.html" },
+        { img: "assets/project-the-star-cover.webp", name: "The Star", href: "project-the-star.html" },
         { img: "assets/project3-collabotics-team.webp", name: "Collabotics", href: "Collabotics.html" },
-        { img: "assets/project10-sponsor-finder-cover.png", name: "Sponsor Finder", href: "project-ai-sponsorship-finder.html" }
+        { img: "assets/project10-sponsor-finder-cover.webp", name: "Sponsor Finder", href: "project-ai-sponsorship-finder.html" }
       ];
       const imgs = {};
       const getImg = (src) => {

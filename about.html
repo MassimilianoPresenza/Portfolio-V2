@@ -4,9 +4,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About - MassimilianoPresenza.nl</title>
+  <title>About – Massimiliano Presenza</title>
   <meta name="description" content="Massimiliano Presenza, Communication &amp; Multimedia Design student at ZUYD in Maastricht. Interactive installations, app prototypes, generative visuals and 3D.">
   <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://massimilianopresenza.nl/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Massimiliano Presenza">
+  <meta property="og:title" content="About – Massimiliano Presenza">
+  <meta property="og:description" content="Massimiliano Presenza, Communication &amp; Multimedia Design student at ZUYD in Maastricht. Interactive installations, app prototypes, generative visuals and 3D.">
+  <meta property="og:url" content="https://massimilianopresenza.nl/about.html">
+  <meta property="og:image" content="https://massimilianopresenza.nl/assets/og/default.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light-mode")}catch(e){}</script>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -18,7 +29,7 @@
 <body>
   <header class="navbar">
     <a href="index.html" class="logo-box">
-      <img src="assets/logo.svg" alt="logo" class="logo-img">
+      <img src="assets/logo.svg" alt="" class="logo-img">
       <div class="logo-naam">massimiliano</div>
     </a>
     <nav class="nav-links">
@@ -27,9 +38,9 @@
       <a href="Connect.html">Get in Touch</a>
       <a href="about.html" aria-current="page">About me</a>
     </nav>
-    <div class="theme-toggle" onclick="toggleTheme()">
-      <img src="assets/icon-theme-sun.svg" alt="Toggle Theme" id="theme-icon">
-    </div>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <img src="assets/icon-theme-sun.svg" alt="" id="theme-icon">
+    </button>
   </header>
 
   <!-- HERO (same layout as the homepage) -->
@@ -48,7 +59,7 @@
       </div>
     </div>
     <div class="image-container">
-      <img src="assets/portrait-about.png" alt="Portrait of Massimiliano" class="profile-image">
+      <img src="assets/portrait-about.webp" alt="Portrait of Massimiliano" class="profile-image" width="617" height="726" fetchpriority="high">
     </div>
   </section>
 

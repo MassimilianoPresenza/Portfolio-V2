@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /play.html
+
+Sitemap: https://massimilianopresenza.nl/sitemap.xml

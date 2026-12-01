@@ -20,7 +20,7 @@
   --font-title: "Cinzel", serif;
   --font-body: "Montserrat", sans-serif;
 }
-body.light-mode {
+.light-mode {
   --bg: #fff;
   --text: #000;
   --muted: #000;
@@ -158,7 +158,8 @@ body::after {
   transition: background-size 0.3s;
 }
 .nav-links a:hover { background-size: 100% 2px; }
-.theme-toggle { margin-left: 1.5rem; cursor: pointer; }
+.theme-toggle { margin-left: 1.5rem; cursor: pointer; background: none; border: 0; padding: 0; color: inherit; border-radius: 4px; }
+.theme-toggle:focus-visible { outline: 2px solid var(--c2); outline-offset: 4px; }
 .theme-toggle img { width: 29px; height: 29px; transition: opacity 0.3s, transform 0.3s; }
 .theme-toggle:hover img { opacity: 0.6; transform: scale(1.1); }
 /* =====================================================
@@ -595,7 +596,7 @@ spline-viewer { display: block; width: 100%; height: calc(100vh - 80px); }
 .demo-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: pan-y; cursor: crosshair; }
 .demo-poster {
   position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.6)), url("../assets/project1-gen-art-album-cover.png") center / cover;
+  background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.6)), url("../assets/project1-gen-art-album-cover.webp") center / cover;
 }
 .demo-poster .btn { border: 0; }
 .demo-status { font: 500 0.9rem var(--font-body); color: #fff; min-height: 1.2em; }
@@ -663,7 +664,7 @@ spline-viewer { display: block; width: 100%; height: calc(100vh - 80px); }
 .role { margin-top: 1rem; font: 500 clamp(1.1rem, 2.4vw, 1.6rem)/1.4 var(--font-body); color: var(--text); }
 .role-word { display: inline-block; font-weight: 700; color: var(--c2); transition: opacity 0.35s ease, transform 0.35s ease; }
 .role-word.is-out { opacity: 0; transform: translateY(8px); }
-body.light-mode .role-word { color: #007a63; }
+.light-mode .role-word { color: #007a63; }
 /* skill filter */
 .skill-filter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .skill-filter button {
@@ -747,15 +748,15 @@ html::after {
   color: var(--c2);
   background: url("../assets/logo-loader-1.svg") no-repeat center top / 104px 104px;
 }
-/* light mode: no dark flash (needs body.light-mode to be set early, see notes) */
-html:has(body.light-mode)::before {
+/* light mode: no dark flash (an inline script in <head> sets html.light-mode before first paint) */
+html.light-mode::before {
   background:
     radial-gradient(circle at 15% 20%, rgba(0, 127, 140, 0.16), transparent 25%),
     radial-gradient(circle at 85% 35%, rgba(23, 128, 31, 0.12), transparent 25%),
     radial-gradient(circle at 50% 95%, rgba(0, 128, 90, 0.14), transparent 40%),
     #fff;
 }
-html:has(body.light-mode)::after { color: #00805a; }
+html.light-mode::after { color: #00805a; }
 html.loader-show:not(.loaded)::before,
 html.loader-show:not(.loaded)::after {
   opacity: 1;
