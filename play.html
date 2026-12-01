@@ -16,9 +16,9 @@
     .egg { max-width: 640px; margin: 0 auto; padding: clamp(40px, 7vw, 80px) 20px 80px; text-align: center; font-family: var(--font-body); }
     .egg .project-title { margin: 14px 0 10px; }
     .egg-sub { color: var(--muted); margin-bottom: 8px; }
-    .egg .seg { max-width: 420px; margin: 24px auto 18px; }
-    .egg-bar { display: flex; justify-content: space-between; gap: 12px; min-height: 1.4em; margin-bottom: 10px; font: 500 0.9rem var(--font-body); color: var(--muted); }
-    .egg-bar #egg-score { color: var(--c2); font-weight: 600; }
+    .egg .seg { max-width: 600px; margin: 24px auto 18px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+    .egg-bar { display: flex; justify-content: space-between; gap: 12px; min-height: 1.4em; margin-bottom: 10px; font: 500 0.9rem var(--font-body); color: var(--muted); text-align: left; }
+    .egg-bar #egg-score { color: var(--c2); font-weight: 600; text-align: right; }
     .egg canvas, .react, .mem button {
       border: 1px solid rgba(0, 238, 255, 0.3);
     }
@@ -26,6 +26,7 @@
       display: block; width: 100%; aspect-ratio: 1; border-radius: 20px; touch-action: none;
       background: color-mix(in srgb, var(--bg) 60%, transparent);
       box-shadow: 0 0 60px rgba(0, 238, 255, 0.15);
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
     .mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .mem button {
@@ -42,6 +43,8 @@
     .react[data-state="ready"] { background: #20E32A; }
     #arc { aspect-ratio: 4 / 3; }
     #tet { aspect-ratio: 1 / 2; max-width: 240px; margin: 0 auto; }
+    .egg-link { display: inline-block; margin-top: 16px; color: var(--c2); font-weight: 600; }
+    .egg-link[hidden] { display: none; }
     .egg-back { margin-top: 36px; }
     #egg-again { margin-top: 20px; cursor: pointer; }
     #egg-again[hidden] { display: none; }
@@ -68,15 +71,26 @@
   <main class="egg">
     <span class="project-eyebrow">Secret page</span>
     <h1 class="project-title gradient-text">You found the arcade</h1>
-    <p class="egg-sub">Arrow keys or WASD. Swipe or drag on touch screens.</p>
+    <p class="egg-sub">Arrow keys or WASD. Tap, swipe or drag on touch screens.</p>
 
     <div class="seg" role="group" aria-label="Choose a game">
       <button type="button" data-game="snake" aria-pressed="true">Snake</button>
       <button type="button" data-game="memory" aria-pressed="false">Memory</button>
       <button type="button" data-game="react" aria-pressed="false">Reaction</button>
-      <button type="button" data-game="pong" aria-pressed="false">Pong</button>
-      <button type="button" data-game="breakout" aria-pressed="false">Breakout</button>
-      <button type="button" data-game="tetris" aria-pressed="false">Tetris</button>
+      <button type="button" data-game="pong" aria-pressed="false">Paddle</button>
+      <button type="button" data-game="breakout" aria-pressed="false">Bricks</button>
+      <button type="button" data-game="tetris" aria-pressed="false">Blocks</button>
+      <button type="button" data-game="merge" aria-pressed="false">Merge</button>
+      <button type="button" data-game="runner" aria-pressed="false">Runner</button>
+      <button type="button" data-game="flyer" aria-pressed="false">Flyer</button>
+      <button type="button" data-game="whack" aria-pressed="false">Whack</button>
+      <button type="button" data-game="echo" aria-pressed="false">Echo</button>
+      <button type="button" data-game="rocks" aria-pressed="false">Rocks</button>
+      <button type="button" data-game="mines" aria-pressed="false">Mines</button>
+      <button type="button" data-game="invaders" aria-pressed="false">Invasion</button>
+      <button type="button" data-game="slide" aria-pressed="false">Slide</button>
+      <button type="button" data-game="guess" aria-pressed="false">Guess</button>
+      <button type="button" data-game="stars" aria-pressed="false">Stars</button>
     </div>
 
     <div class="egg-bar"><span id="egg-info"></span><span id="egg-score"></span></div>
@@ -85,9 +99,12 @@
     <div id="g-memory" hidden><div class="mem" id="mem"></div></div>
     <div id="g-react" hidden><button type="button" class="react" id="react" data-state="idle">Click to start</button></div>
 
-    <div id="g-arc" hidden><canvas id="arc" width="400" height="300" aria-label="Pong and Breakout"></canvas></div>
-    <div id="g-tet" hidden><canvas id="tet" width="200" height="400" aria-label="Tetris"></canvas></div>
+    <div id="g-arc" hidden><canvas id="arc" width="400" height="300" aria-label="Paddle and Bricks"></canvas></div>
+    <div id="g-tet" hidden><canvas id="tet" width="200" height="400" aria-label="Blocks"></canvas></div>
+    <div id="g-sq" hidden><canvas id="sq" width="400" height="400" aria-label="Arcade game"></canvas></div>
 
+    <a id="egg-link" class="egg-link" hidden></a>
+    <br>
     <button type="button" class="btn animated-gradient-border" id="egg-again" hidden>Play again</button>
 
     <a href="index.html" class="btn animated-gradient-border egg-back">Back to the portfolio</a>
@@ -104,7 +121,15 @@
       };
       const info = (t) => ($("#egg-info").textContent = t);
       const score = (t) => ($("#egg-score").textContent = t);
-      const again = (on) => { $("#egg-again").hidden = !on; }; /* "Play again" button for touch screens */
+      /* "Play again" button for touch screens; also hides the project link when a game (re)starts */
+      const again = (on) => { $("#egg-again").hidden = !on; if (!on) $("#egg-link").hidden = true; };
+      /* saves a best score; lower = true when a smaller number is better (moves, seconds) */
+      const better = (key, v, lower) => { const b = store.get(key); if (!b || (lower ? v < b : v > b)) { store.set(key, v); return true; } return false; };
+      const keyStart = (k) => k === " " || k === "enter";
+      const dirOf = (k) => ({ arrowup: "u", w: "u", arrowdown: "d", s: "d", arrowleft: "l", a: "l", arrowright: "r", d: "r" })[k];
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      /* stops a held key or a frantic tap from restarting a game the instant it ends */
+      const cool = (g) => performance.now() - (g.overT || 0) > 600;
 
       /* ---------- SNAKE ---------- */
       const N = 20, cell = 20, cv = $("#snake"), ctx = cv.getContext("2d");
@@ -266,7 +291,7 @@
         current.drag((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
       });
 
-      /* ---------- PONG ---------- */
+      /* ---------- PADDLE ---------- */
       const pong = {
         start() { again(false); this.p = this.c = H / 2 - 30; this.s = [0, 0]; this.over = false; this.running = false; this.serve(1); info("Move with ↑ ↓ or drag. First to 5"); score("You 0 · CPU 0"); loop(this); },
         serve(d) { this.b = { x: W / 2, y: H / 2, vx: 3.2 * d, vy: (Math.random() * 2 - 1) * 2.4 }; },
@@ -304,7 +329,7 @@
         }
       };
 
-      /* ---------- BREAKOUT ---------- */
+      /* ---------- BRICKS ---------- */
       const brk = {
         start() {
           again(false); this.x = W / 2 - 30; this.pts = 0; this.lives = 3; this.over = false; this.running = false; this.bricks = [];
@@ -349,7 +374,7 @@
         }
       };
 
-      /* ---------- TETRIS ---------- */
+      /* ---------- BLOCKS ---------- */
       const tcv = $("#tet"), tc = tcv.getContext("2d");
       const SHAPES = [[[1, 1, 1, 1]], [[1, 1], [1, 1]], [[0, 1, 0], [1, 1, 1]], [[1, 0, 0], [1, 1, 1]], [[0, 0, 1], [1, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[1, 1, 0], [0, 1, 1]]];
       const TCOL = ["#00EEFF", "#FFC531", "#CC00FF", "#4D7DFF", "#FF9A3C", "#20E32A", "#FF4D4D"];
@@ -413,25 +438,900 @@
         if (Math.abs(dx) > Math.abs(dy)) tet.key(dx > 0 ? "arrowright" : "arrowleft"); else if (dy > 0) tet.key("arrowdown");
       });
 
+      /* =====================================================================
+         Shared square canvas (#sq) used by all the newer games below.
+         Each game can define: down(x, y) on press, tap(x, y) on release,
+         swipe(dx, dy), hold(x, y) on long-press / right-click.
+         Rocks and Invasion read the live pointer from `ptr`.
+         ===================================================================== */
+      const S = 400, sq = $("#sq"), sc = sq.getContext("2d");
+      const ptr = { x: 200, y: 200, down: false };
+      const pos = (e) => { const r = sq.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S]; };
+      let p0 = null, holdT = 0;
+      sq.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const [x, y] = pos(e);
+        ptr.x = x; ptr.y = y; ptr.down = true;
+        p0 = { x, y, cx: e.clientX, cy: e.clientY, used: false };
+        try { sq.setPointerCapture(e.pointerId); } catch (err) {}
+        clearTimeout(holdT);
+        if (current.hold) holdT = setTimeout(() => { if (p0 && !p0.used) { p0.used = true; current.hold(p0.x, p0.y); } }, 450);
+        if (current.down) current.down(x, y);
+      });
+      sq.addEventListener("pointermove", (e) => {
+        const [x, y] = pos(e); ptr.x = x; ptr.y = y;
+        if (p0 && Math.hypot(e.clientX - p0.cx, e.clientY - p0.cy) > 12) clearTimeout(holdT);
+      });
+      const release = (e) => {
+        ptr.down = false; clearTimeout(holdT);
+        if (!p0) return;
+        const s = p0; p0 = null;
+        if (s.used || e.type === "pointercancel") return;
+        const dx = e.clientX - s.cx, dy = e.clientY - s.cy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) { if (current.swipe) current.swipe(dx, dy); }
+        else if (current.tap) current.tap(s.x, s.y);
+      };
+      sq.addEventListener("pointerup", release);
+      sq.addEventListener("pointercancel", release);
+      sq.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (p0 && p0.used) return;            /* long-press already handled it */
+        clearTimeout(holdT);
+        if (p0) p0.used = true;
+        if (current.hold) { const [x, y] = pos(e); current.hold(x, y); }
+      });
+
+      const txt = (t, x, y, size = 16, color = css("--text"), align = "center") => {
+        sc.fillStyle = color; sc.font = `600 ${size}px Montserrat, sans-serif`;
+        sc.textAlign = align; sc.textBaseline = "middle"; sc.fillText(t, x, y);
+      };
+      const rr = (x, y, w, h, r) => { sc.beginPath(); if (sc.roundRect) sc.roundRect(x, y, w, h, r); else sc.rect(x, y, w, h); };
+      const banner = (a, b) => {
+        sc.fillStyle = "rgba(0, 0, 0, 0.6)"; sc.fillRect(0, 150, S, 100);
+        txt(a, 200, b ? 185 : 200, 24, "#fff");
+        if (b) txt(b, 200, 220, 14, "#fff");
+      };
+
+      /* tiny synth for sound effects (no audio files needed) */
+      let actx = null;
+      const beep = (f, ms = 300, type = "sine") => {
+        try {
+          actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === "suspended") actx.resume();
+          const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+          o.type = type; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+          o.connect(g).connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.05);
+        } catch (e) {}
+      };
+
+      /* project covers, used by Slide and Guess */
+      const COVERS = [
+        { img: "assets/project1-gen-art-album-cover.png", name: "Gen ART Album", href: "project1.html" },
+        { img: "assets/project2-nhm-carbon-era-background.png", name: "NHM App", href: "project2.html" },
+        { img: "assets/project3-skills21-website.png", name: "Skills21", href: "project3.html" },
+        { img: "assets/project4-daily-paper-website.png", name: "Daily Paper", href: "project4.html" },
+        { img: "assets/project5-fase-a-cover.png", name: "TDA Fase A", href: "project5.html" },
+        { img: "assets/project6-fase-b-cover.jpg", name: "TDA Fase B", href: "project6.html" },
+        { img: "assets/project7-spline-cover.png", name: "Spline", href: "Spline.html" },
+        { img: "assets/project8-unreal-engine-cover.jpg", name: "Unreal Engine", href: "Unreal.html" },
+        { img: "assets/project-the-star-cover.jpg", name: "The Star", href: "project-the-star.html" },
+        { img: "assets/project3-collabotics-team.webp", name: "Collabotics", href: "Collabotics.html" },
+        { img: "assets/project10-sponsor-finder-cover.png", name: "Sponsor Finder", href: "project-ai-sponsorship-finder.html" }
+      ];
+      const imgs = {};
+      const getImg = (src) => {
+        if (!imgs[src]) {
+          const im = new Image();
+          im.onload = () => { if (current.usesImg) current.draw(); };
+          im.src = src; imgs[src] = im;
+        }
+        return imgs[src];
+      };
+      const imgReady = (im) => im.complete && im.naturalWidth > 0;
+      const link = (c) => { const a = $("#egg-link"); a.href = c.href; a.textContent = "See the " + c.name + " project →"; a.hidden = false; };
+
+      /* ---------- MERGE (slide and combine numbers) ---------- */
+      const merge = {
+        start() {
+          again(false); this.g = Array(16).fill(0); this.pts = 0; this.over = false; this.won = false;
+          this.add(); this.add();
+          info("Slide with arrows, WASD or swipe. Merge equal tiles");
+          this.sc(); this.draw();
+        },
+        stop() {},
+        sc() { score("Score " + this.pts + " · Best " + store.get("egg-merge")); },
+        add() {
+          const e = [];
+          this.g.forEach((v, i) => { if (!v) e.push(i); });
+          if (e.length) this.g[e[Math.floor(Math.random() * e.length)]] = Math.random() < 0.9 ? 2 : 4;
+        },
+        move(d) {
+          if (this.over) return;
+          let moved = false;
+          for (let i = 0; i < 4; i++) {
+            const idx = [0, 1, 2, 3].map((j) => d === "l" ? i * 4 + j : d === "r" ? i * 4 + 3 - j : d === "u" ? j * 4 + i : (3 - j) * 4 + i);
+            const a = idx.map((p) => this.g[p]).filter(Boolean), out = [];
+            for (let k = 0; k < a.length; k++) {
+              if (a[k] === a[k + 1]) {
+                out.push(a[k] * 2); this.pts += a[k] * 2;
+                if (a[k] * 2 === 2048 && !this.won) { this.won = true; info("2048! Keep going for a higher score"); }
+                k++;
+              } else out.push(a[k]);
+            }
+            while (out.length < 4) out.push(0);
+            idx.forEach((p, j) => { if (this.g[p] !== out[j]) moved = true; this.g[p] = out[j]; });
+          }
+          if (!moved) return;
+          this.add(); better("egg-merge", this.pts); this.sc();
+          if (!this.canMove()) { this.over = true; info("No moves left. Press Space or tap Play again"); again(true); }
+          this.draw();
+        },
+        canMove() { return this.g.some((v, i) => !v || (i % 4 < 3 && v === this.g[i + 1]) || (i < 12 && v === this.g[i + 4])); },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const z = 87.5;
+          this.g.forEach((v, i) => {
+            const x = 10 + (i % 4) * (z + 10), y = 10 + Math.floor(i / 4) * (z + 10);
+            rr(x, y, z, z, 12);
+            if (!v) { sc.fillStyle = "rgba(127, 127, 127, 0.15)"; sc.fill(); return; }
+            const l = Math.log2(v);
+            sc.fillStyle = `hsl(${(170 + l * 22) % 360} 85% ${Math.max(45, 70 - l * 2)}%)`; sc.fill();
+            txt(String(v), x + z / 2, y + z / 2 + 1, v < 100 ? 34 : v < 1000 ? 28 : 22, "#000");
+          });
+          if (this.over) banner("No moves left", "Score " + this.pts);
+        },
+        key(k) {
+          const d = dirOf(k);
+          if (d) { this.move(d); return true; }
+          if (keyStart(k) && this.over) { this.start(); return true; }
+          return false;
+        },
+        swipe(dx, dy) { this.move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : (dy > 0 ? "d" : "u")); }
+      };
+
+      /* ---------- RUNNER (jump over obstacles) ---------- */
+      const runner = {
+        start() {
+          again(false); this.y = 0; this.vy = 0; this.obs = []; this.speed = 5; this.dist = 0; this.run = false; this.over = false;
+          info("Space, ↑ or tap to jump"); score("Score 0 · Best " + store.get("egg-run")); loop(this);
+        },
+        stop() { cancelAnimationFrame(this.raf); },
+        pts() { return Math.floor(this.dist / 10); },
+        jump() { this.run = true; if (this.y === 0) { this.vy = 12.5; beep(520, 90, "triangle"); } },
+        step() {
+          if (!this.run || this.over) return;
+          this.vy -= 0.65; this.y = Math.max(0, this.y + this.vy);
+          if (this.y === 0) this.vy = Math.max(0, this.vy);
+          this.speed = Math.min(11, 5 + this.dist / 1500); this.dist += this.speed;
+          const last = this.obs[this.obs.length - 1];
+          if (!last || last.x < S - last.gap) this.obs.push({ x: S + 10, w: rnd(16, 30), h: rnd(22, 48), gap: rnd(160, 280) + this.speed * 22 });
+          this.obs.forEach((o) => { o.x -= this.speed; });
+          this.obs = this.obs.filter((o) => o.x + o.w > -10);
+          for (const o of this.obs) if (60 + 21 > o.x && 60 + 3 < o.x + o.w && this.y < o.h - 2) return this.end();
+          score("Score " + this.pts() + " · Best " + store.get("egg-run"));
+        },
+        end() {
+          this.over = true; this.overT = performance.now(); beep(140, 300, "square");
+          better("egg-run", this.pts()); score("Score " + this.pts() + " · Best " + store.get("egg-run"));
+          info("Game over. Press Space or tap Play again"); again(true);
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const g = 320;
+          sc.globalAlpha = 0.5; sc.fillStyle = css("--c2"); sc.fillRect(0, g, S, 2);
+          sc.fillStyle = css("--muted"); for (let x = -(this.dist % 40); x < S; x += 40) sc.fillRect(x, g + 14, 14, 2);
+          sc.globalAlpha = 1;
+          this.obs.forEach((o) => { sc.fillStyle = "#FF4D4D"; rr(o.x, g - o.h, o.w, o.h, 4); sc.fill(); });
+          sc.fillStyle = css("--c1"); sc.shadowColor = css("--c1"); sc.shadowBlur = 14;
+          rr(60, g - 24 - this.y, 24, 24, 6); sc.fill(); sc.shadowBlur = 0;
+          if (!this.run && !this.over) txt("Tap or press Space", 200, 160, 18);
+          if (this.over) banner("Game over", "Score " + this.pts());
+        },
+        key(k) {
+          if (![" ", "enter", "arrowup", "w"].includes(k)) return false;
+          if (this.over) { if (keyStart(k) && cool(this)) this.start(); } else this.jump();
+          return true;
+        },
+        down() { if (this.over) { if (cool(this)) this.start(); } else this.jump(); }
+      };
+
+      /* ---------- FLYER (fly through the gaps) ---------- */
+      const flyer = {
+        start() {
+          again(false); this.y = 200; this.vy = 0; this.pipes = []; this.pts = 0; this.run = false; this.over = false; this.f = 0;
+          this.stars = Array.from({ length: 50 }, () => ({ x: rnd(0, S), y: rnd(0, S), z: rnd(0.2, 1) }));
+          info("Space, ↑ or tap to fly up"); this.sc(); loop(this);
+        },
+        stop() { cancelAnimationFrame(this.raf); },
+        sc() { score("Score " + this.pts + " · Best " + store.get("egg-fly")); },
+        flap() { this.run = true; this.vy = -6.8; },
+        step() {
+          this.stars.forEach((s) => { s.x -= s.z * (this.over ? 0.2 : 1.2); if (s.x < 0) s.x += S; });
+          if (!this.run || this.over) return;
+          this.vy = Math.min(9, this.vy + 0.38); this.y += this.vy; this.f++;
+          if (this.f % 95 === 1) this.pipes.push({ x: S, gy: rnd(60, S - 60 - 140), done: false });
+          this.pipes.forEach((p) => {
+            p.x -= 2.6;
+            if (!p.done && p.x + 50 < 100) { p.done = true; this.pts++; this.sc(); beep(660, 80, "triangle"); }
+          });
+          this.pipes = this.pipes.filter((p) => p.x > -60);
+          const r = 11;
+          if (this.y < r || this.y > S - r) return this.end();
+          for (const p of this.pipes) if (100 + r > p.x && 100 - r < p.x + 50 && (this.y - r < p.gy || this.y + r > p.gy + 140)) return this.end();
+        },
+        end() {
+          this.over = true; this.overT = performance.now(); beep(140, 300, "square");
+          better("egg-fly", this.pts); this.sc();
+          info("Crashed. Press Space or tap Play again"); again(true);
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          sc.fillStyle = css("--text");
+          this.stars.forEach((s) => { sc.globalAlpha = s.z * 0.6; sc.fillRect(s.x, s.y, 2, 2); });
+          sc.globalAlpha = 1; sc.fillStyle = css("--c2");
+          this.pipes.forEach((p) => { rr(p.x, -10, 50, p.gy + 10, 8); sc.fill(); rr(p.x, p.gy + 140, 50, S, 8); sc.fill(); });
+          sc.save(); sc.translate(100, this.y); sc.rotate(clamp(this.vy / 12, -0.5, 0.8));
+          sc.fillStyle = css("--c1"); sc.shadowColor = css("--c1"); sc.shadowBlur = 14;
+          sc.beginPath(); sc.moveTo(14, 0); sc.lineTo(-11, -10); sc.lineTo(-6, 0); sc.lineTo(-11, 10); sc.closePath(); sc.fill();
+          sc.restore();
+          if (!this.run && !this.over) txt("Tap or press Space", 200, 300, 18);
+          if (this.over) banner("Crashed", "Score " + this.pts);
+        },
+        key(k) {
+          if (![" ", "enter", "arrowup", "w"].includes(k)) return false;
+          if (this.over) { if (keyStart(k) && cool(this)) this.start(); } else this.flap();
+          return true;
+        },
+        down() { if (this.over) { if (cool(this)) this.start(); } else this.flap(); }
+      };
+
+      /* ---------- WHACK (hit the targets, 30 seconds) ---------- */
+      const whack = {
+        start() {
+          again(false); this.run = false; this.over = false; this.hits = 0; this.mole = null; this.fx = []; this.last = -1;
+          info("Hit the glowing targets. Tap, click or keys 1–9"); this.sc(); loop(this);
+        },
+        stop() { cancelAnimationFrame(this.raf); },
+        sc() { score("Hits " + this.hits + " · Best " + store.get("egg-whack")); },
+        go() { const t = performance.now(); this.run = true; this.endAt = t + 30000; this.next = t + 400; },
+        step() {
+          if (!this.run) return;
+          const t = performance.now();
+          if (t > this.endAt) {
+            this.run = false; this.over = true; this.overT = t; this.mole = null;
+            better("egg-whack", this.hits); this.sc();
+            info("Time! Press Space or tap Play again"); again(true); return;
+          }
+          if (this.mole && t > this.mole.until) { this.mole = null; this.next = t + 250; }
+          if (!this.mole && t > this.next) {
+            let i; do { i = Math.floor(Math.random() * 9); } while (i === this.last);
+            this.last = i; this.mole = { i, from: t, until: t + Math.max(420, 950 - this.hits * 18) };
+          }
+        },
+        hit(i) {
+          if (this.over) return;
+          if (!this.run) { this.go(); return; }
+          if (this.mole && this.mole.i === i) {
+            const t = performance.now();
+            this.hits++; this.fx.push({ i, t }); this.mole = null; this.next = t + 180; this.sc();
+            beep(700 + Math.min(this.hits, 30) * 10, 90, "triangle");
+          }
+        },
+        down(x, y) {
+          if (this.over) { if (cool(this)) this.start(); return; }
+          const c = Math.floor((x - 20) / 120), r = Math.floor((y - 20) / 120);
+          if (!this.run) this.go(); else if (c >= 0 && c < 3 && r >= 0 && r < 3) this.hit(r * 3 + c);
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const t = performance.now();
+          for (let i = 0; i < 9; i++) {
+            const cx = 80 + (i % 3) * 120, cy = 80 + Math.floor(i / 3) * 120;
+            sc.fillStyle = "rgba(127, 127, 127, 0.15)"; sc.beginPath(); sc.arc(cx, cy, 48, 0, 7); sc.fill();
+            txt(String(i + 1), cx, cy + 40, 11, css("--muted"));
+            if (this.mole && this.mole.i === i) {
+              const k = (t - this.mole.from) / (this.mole.until - this.mole.from);
+              sc.fillStyle = "#FFC531"; sc.shadowColor = "#FFC531"; sc.shadowBlur = 20;
+              sc.beginPath(); sc.arc(cx, cy, 34 * Math.min(1, (t - this.mole.from) / 90), 0, 7); sc.fill(); sc.shadowBlur = 0;
+              sc.strokeStyle = css("--c1"); sc.lineWidth = 4;
+              sc.beginPath(); sc.arc(cx, cy, 44, -Math.PI / 2, -Math.PI / 2 + Math.max(0, 1 - k) * Math.PI * 2); sc.stroke();
+            }
+          }
+          this.fx = this.fx.filter((f) => t - f.t < 300);
+          this.fx.forEach((f) => {
+            const a = (t - f.t) / 300, cx = 80 + (f.i % 3) * 120, cy = 80 + Math.floor(f.i / 3) * 120;
+            sc.globalAlpha = 1 - a; sc.strokeStyle = css("--c2"); sc.lineWidth = 3;
+            sc.beginPath(); sc.arc(cx, cy, 34 + a * 24, 0, 7); sc.stroke(); sc.globalAlpha = 1;
+          });
+          if (this.run) { sc.fillStyle = css("--c2"); sc.fillRect(0, S - 6, S * Math.max(0, (this.endAt - t) / 30000), 6); }
+          if (!this.run && !this.over) banner("30 seconds", "Tap or press Space to start");
+          if (this.over) banner("Time!", this.hits + " hits");
+        },
+        key(k) {
+          if (/^[1-9]$/.test(k)) { this.hit(Number(k) - 1); return true; }
+          if (keyStart(k)) { if (this.over) { if (cool(this)) this.start(); } else if (!this.run) this.go(); return true; }
+          return false;
+        }
+      };
+
+      /* ---------- ECHO (repeat the sequence) ---------- */
+      const echo = {
+        cols: ["#00EEFF", "#2EEBAA", "#FFC531", "#FF4D4D"], tones: [330, 392, 494, 587], ts: [],
+        start() {
+          this.stop(); again(false); this.seq = []; this.pos = 0; this.lit = -1; this.state = "idle";
+          info("Watch, then repeat. Tap the pads or keys 1–4"); score("Round 0 · Best " + store.get("egg-echo")); this.draw();
+        },
+        stop() { this.ts.forEach(clearTimeout); this.ts = []; },
+        later(fn, ms) { this.ts.push(setTimeout(fn, ms)); },
+        flash(i, ms) { this.lit = i; beep(this.tones[i], ms); this.draw(); this.later(() => { this.lit = -1; this.draw(); }, ms); },
+        round() {
+          this.seq.push(Math.floor(Math.random() * 4)); this.pos = 0; this.state = "show";
+          info("Watch…"); score("Round " + this.seq.length + " · Best " + store.get("egg-echo"));
+          const gap = Math.max(260, 600 - this.seq.length * 20);
+          this.seq.forEach((p, n) => this.later(() => this.flash(p, gap * 0.7), 500 + n * gap));
+          this.later(() => { this.state = "input"; info("Your turn"); }, 500 + this.seq.length * gap);
+          this.draw();
+        },
+        press(i) {
+          if (this.state === "idle") return this.round();
+          if (this.state !== "input") return;
+          if (i === this.seq[this.pos]) {
+            this.flash(i, 220); this.pos++;
+            if (this.pos === this.seq.length) {
+              this.state = "show"; better("egg-echo", this.seq.length);
+              score("Round " + this.seq.length + " · Best " + store.get("egg-echo"));
+              this.later(() => this.round(), 700);
+            }
+          } else {
+            this.state = "over"; this.lit = -1; beep(110, 500, "square");
+            info("Wrong pad. Press Space or tap Play again"); again(true); this.draw();
+          }
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          this.cols.forEach((c, i) => {
+            const x = 10 + (i % 2) * 195, y = 10 + Math.floor(i / 2) * 195, on = this.lit === i;
+            sc.globalAlpha = on ? 1 : 0.22; sc.fillStyle = c;
+            if (on) { sc.shadowColor = c; sc.shadowBlur = 30; }
+            rr(x, y, 185, 185, 24); sc.fill(); sc.shadowBlur = 0; sc.globalAlpha = 1;
+            txt(String(i + 1), x + 92, y + 92, 28, on ? "#000" : css("--muted"));
+          });
+          if (this.state === "idle") banner("Echo", "Tap a pad or press Space to start");
+          if (this.state === "over") banner("Wrong pad", "You reached round " + (this.seq.length - 1));
+        },
+        key(k) {
+          if (/^[1-4]$/.test(k)) { this.press(Number(k) - 1); return true; }
+          if (keyStart(k)) { if (this.state === "over") this.start(); else if (this.state === "idle") this.round(); return true; }
+          return false;
+        },
+        down(x, y) { if (this.state !== "over") this.press((x > 200 ? 1 : 0) + (y > 200 ? 2 : 0)); }
+      };
+
+      /* ---------- ROCKS (space shooter) ---------- */
+      const rocks = {
+        start() {
+          again(false); this.ship = { x: 200, y: 200, a: -Math.PI / 2, vx: 0, vy: 0, inv: 120 };
+          this.shots = []; this.rocks = []; this.parts = []; this.pts = 0; this.lives = 3; this.wave = 0; this.over = false; this.cd = 0;
+          this.nextWave(); info("← → turn, ↑ thrust, Space fires. Touch: hold to steer and fire"); this.sc(); loop(this);
+        },
+        stop() { cancelAnimationFrame(this.raf); },
+        sc() { score("Score " + this.pts + " · Lives " + this.lives + " · Best " + store.get("egg-rocks")); },
+        rock(x, y, r) {
+          const sp = rnd(0.6, 1.3) * (1 + (40 - r) / 30) * (1 + this.wave * 0.08), a = rnd(0, Math.PI * 2);
+          return { x, y, r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, k: Array.from({ length: 10 }, () => rnd(0.75, 1.15)), rot: 0, spin: rnd(-0.02, 0.02) };
+        },
+        nextWave() {
+          this.wave++;
+          for (let i = 0; i < 2 + this.wave; i++) {
+            let x, y;
+            do { x = rnd(0, S); y = rnd(0, S); } while (Math.hypot(x - this.ship.x, y - this.ship.y) < 120);
+            this.rocks.push(this.rock(x, y, 40));
+          }
+          this.ship.inv = Math.max(this.ship.inv, 90);
+        },
+        fire() {
+          if (this.cd > 0 || this.shots.length > 5) return;
+          const s = this.ship; this.cd = 10;
+          this.shots.push({ x: s.x + Math.cos(s.a) * 14, y: s.y + Math.sin(s.a) * 14, vx: Math.cos(s.a) * 7 + s.vx, vy: Math.sin(s.a) * 7 + s.vy, life: 50 });
+        },
+        boom(x, y, n) {
+          for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(0.5, 2.5); this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(20, 40) }); }
+        },
+        step() {
+          const s = this.ship, wrap = (o) => { o.x = (o.x + S) % S; o.y = (o.y + S) % S; };
+          this.rocks.forEach((r) => { r.x += r.vx; r.y += r.vy; r.rot += r.spin; wrap(r); });
+          this.parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.life--; });
+          this.parts = this.parts.filter((p) => p.life > 0);
+          if (this.over) return;
+          if (this.cd > 0) this.cd--;
+          let turn = (held.arrowright || held.d ? 1 : 0) - (held.arrowleft || held.a ? 1 : 0), thrust = held.arrowup || held.w, firing = held[" "];
+          if (ptr.down) {
+            let d = Math.atan2(ptr.y - s.y, ptr.x - s.x) - s.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+            turn = clamp(d * 3, -1, 1); thrust = Math.hypot(ptr.x - s.x, ptr.y - s.y) > 110; firing = Math.abs(d) < 0.35;
+          }
+          s.a += turn * 0.075;
+          if (thrust) { s.vx += Math.cos(s.a) * 0.12; s.vy += Math.sin(s.a) * 0.12; }
+          s.vx *= 0.99; s.vy *= 0.99;
+          const v = Math.hypot(s.vx, s.vy); if (v > 5) { s.vx *= 5 / v; s.vy *= 5 / v; }
+          s.x += s.vx; s.y += s.vy; wrap(s); s.thr = thrust;
+          if (s.inv > 0) s.inv--;
+          if (firing) this.fire();
+          this.shots.forEach((b) => { b.x += b.vx; b.y += b.vy; b.life--; wrap(b); });
+          for (const b of this.shots) for (const r of this.rocks) {
+            if (!r.dead && b.life > 0 && Math.hypot(b.x - r.x, b.y - r.y) < r.r) {
+              r.dead = true; b.life = 0; this.pts += r.r === 40 ? 20 : r.r === 20 ? 50 : 100; this.boom(r.x, r.y, 10);
+              beep(r.r === 40 ? 90 : r.r === 20 ? 140 : 200, 150, "sawtooth");
+              if (r.r > 10) this.rocks.push(this.rock(r.x, r.y, r.r / 2), this.rock(r.x, r.y, r.r / 2));
+              this.sc();
+            }
+          }
+          this.rocks = this.rocks.filter((r) => !r.dead);
+          this.shots = this.shots.filter((b) => b.life > 0);
+          if (s.inv <= 0) for (const r of this.rocks) if (Math.hypot(s.x - r.x, s.y - r.y) < r.r + 9) { this.die(); break; }
+          if (!this.rocks.length) this.nextWave();
+        },
+        die() {
+          this.boom(this.ship.x, this.ship.y, 24); this.lives--; beep(80, 500, "sawtooth");
+          if (this.lives <= 0) {
+            this.over = true; this.overT = performance.now(); better("egg-rocks", this.pts);
+            info("Game over. Press Space or tap Play again"); again(true);
+          } else Object.assign(this.ship, { x: 200, y: 200, vx: 0, vy: 0, a: -Math.PI / 2, inv: 150 });
+          this.sc();
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const s = this.ship;
+          sc.strokeStyle = css("--text"); sc.lineWidth = 2;
+          this.rocks.forEach((r) => {
+            sc.beginPath();
+            r.k.forEach((k, i) => {
+              const a = r.rot + i / r.k.length * Math.PI * 2, px = r.x + Math.cos(a) * r.r * k, py = r.y + Math.sin(a) * r.r * k;
+              if (i) sc.lineTo(px, py); else sc.moveTo(px, py);
+            });
+            sc.closePath(); sc.stroke();
+          });
+          sc.fillStyle = "#FFC531"; this.shots.forEach((b) => sc.fillRect(b.x - 2, b.y - 2, 4, 4));
+          sc.fillStyle = css("--c2"); this.parts.forEach((p) => { sc.globalAlpha = p.life / 40; sc.fillRect(p.x, p.y, 2, 2); });
+          sc.globalAlpha = 1;
+          if (!this.over && (s.inv <= 0 || Math.floor(s.inv / 6) % 2)) {
+            sc.save(); sc.translate(s.x, s.y); sc.rotate(s.a);
+            sc.strokeStyle = css("--c1"); sc.shadowColor = css("--c1"); sc.shadowBlur = 10;
+            sc.beginPath(); sc.moveTo(14, 0); sc.lineTo(-10, -9); sc.lineTo(-6, 0); sc.lineTo(-10, 9); sc.closePath(); sc.stroke();
+            if (s.thr) { sc.strokeStyle = "#FF9A3C"; sc.beginPath(); sc.moveTo(-7, -4); sc.lineTo(-14 - Math.random() * 6, 0); sc.lineTo(-7, 4); sc.stroke(); }
+            sc.restore();
+          }
+          if (this.over) banner("Game over", "Score " + this.pts);
+        },
+        key(k) {
+          if (["arrowleft", "arrowright", "arrowup", "a", "d", "w"].includes(k)) return true;
+          if (keyStart(k)) { if (this.over && cool(this)) this.start(); return true; }
+          return false;
+        },
+        down() { if (this.over && cool(this)) this.start(); }
+      };
+
+      /* ---------- MINES (find the safe squares) ---------- */
+      const mines = {
+        start() {
+          clearInterval(this.tm); again(false);
+          this.c = Array.from({ length: 81 }, () => ({ m: false, o: false, f: false, n: 0 }));
+          this.first = true; this.over = false; this.cx = 4; this.cy = 4; this.kb = false; this.t0 = 0; this.fin = null; this.boom = -1;
+          info("Tap to dig. Long-press or right-click to flag. Keys: arrows, Space digs, F flags"); this.sc(); this.draw();
+        },
+        stop() { clearInterval(this.tm); },
+        secs() { return this.fin !== null ? this.fin : this.t0 ? Math.floor((performance.now() - this.t0) / 1000) : 0; },
+        sc() {
+          const b = store.get("egg-mines"), f = this.c.filter((c) => c.f).length;
+          score("Flags " + f + "/10 · " + this.secs() + "s" + (b ? " · Best " + b + "s" : ""));
+        },
+        nb(i) {
+          const x = i % 9, y = Math.floor(i / 9), out = [];
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if ((dx || dy) && nx >= 0 && nx < 9 && ny >= 0 && ny < 9) out.push(ny * 9 + nx);
+          }
+          return out;
+        },
+        plant(safe) {
+          const ban = new Set([safe, ...this.nb(safe)]);
+          let n = 0;
+          while (n < 10) { const i = Math.floor(Math.random() * 81); if (!ban.has(i) && !this.c[i].m) { this.c[i].m = true; n++; } }
+          this.c.forEach((c, i) => { c.n = this.nb(i).filter((j) => this.c[j].m).length; });
+        },
+        open(i) {
+          if (this.over) return;
+          const c = this.c[i];
+          if (c.f) return;
+          if (this.first) { this.first = false; this.plant(i); this.t0 = performance.now(); this.tm = setInterval(() => this.sc(), 1000); }
+          if (c.o) {
+            /* tapping an open number whose flags are all placed opens its other neighbours */
+            const nb = this.nb(i);
+            if (c.n && nb.filter((j) => this.c[j].f).length === c.n) nb.forEach((j) => { if (!this.over && !this.c[j].o && !this.c[j].f) this.reveal(j); });
+          } else this.reveal(i);
+          this.check(); this.draw();
+        },
+        reveal(i) {
+          const st = [i];
+          while (st.length) {
+            const j = st.pop(), c = this.c[j];
+            if (c.o || c.f) continue;
+            c.o = true;
+            if (c.m) { this.lose(j); return; }
+            if (!c.n) this.nb(j).forEach((k) => { if (!this.c[k].o) st.push(k); });
+          }
+        },
+        lose(j) {
+          this.fin = this.secs(); this.over = true; this.boom = j; clearInterval(this.tm);
+          this.c.forEach((c) => { if (c.m) c.o = true; });
+          beep(90, 500, "sawtooth"); info("Boom! Press Space or tap Play again"); again(true);
+        },
+        check() {
+          if (!this.over && this.c.every((c) => c.m || c.o)) {
+            this.fin = this.secs(); this.over = true; clearInterval(this.tm);
+            better("egg-mines", this.fin, true);
+            this.c.forEach((c) => { if (c.m) c.f = true; });
+            info("Cleared in " + this.fin + "s! Press Space or tap Play again"); again(true);
+          }
+          this.sc();
+        },
+        flag(i) { if (this.over || this.c[i].o) return; this.c[i].f = !this.c[i].f; this.sc(); this.draw(); },
+        at(x, y) { const z = S / 9; return Math.floor(clamp(y, 0, S - 1) / z) * 9 + Math.floor(clamp(x, 0, S - 1) / z); },
+        tap(x, y) { this.kb = false; this.open(this.at(x, y)); },
+        hold(x, y) { this.kb = false; this.flag(this.at(x, y)); },
+        key(k) {
+          if (this.over) { if (keyStart(k)) { this.start(); return true; } return false; }
+          const d = dirOf(k);
+          if (d) {
+            this.kb = true;
+            if (d === "l") this.cx = Math.max(0, this.cx - 1);
+            if (d === "r") this.cx = Math.min(8, this.cx + 1);
+            if (d === "u") this.cy = Math.max(0, this.cy - 1);
+            if (d === "d") this.cy = Math.min(8, this.cy + 1);
+            this.draw(); return true;
+          }
+          if (keyStart(k)) { this.kb = true; this.open(this.cy * 9 + this.cx); return true; }
+          if (k === "f") { this.kb = true; this.flag(this.cy * 9 + this.cx); return true; }
+          return false;
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const z = S / 9, nc = ["", "#00B8C6", "#2EBB88", "#E0A800", "#FF9A3C", "#FF4D4D", "#CC00FF", "#4D7DFF", "#888"];
+          this.c.forEach((c, i) => {
+            const x = (i % 9) * z, y = Math.floor(i / 9) * z;
+            rr(x + 2, y + 2, z - 4, z - 4, 6);
+            if (!c.o) {
+              sc.fillStyle = "rgba(0, 238, 255, 0.18)"; sc.fill();
+              if (c.f) txt("🚩", x + z / 2, y + z / 2 + 1, 20);
+              return;
+            }
+            sc.fillStyle = c.m ? (i === this.boom ? "#FF4D4D" : "rgba(255, 77, 77, 0.35)") : "rgba(127, 127, 127, 0.1)"; sc.fill();
+            if (c.m) txt("💣", x + z / 2, y + z / 2 + 1, 20);
+            else if (c.n) txt(String(c.n), x + z / 2, y + z / 2 + 1, 20, nc[c.n]);
+          });
+          if (this.kb && !this.over) { sc.strokeStyle = css("--text"); sc.lineWidth = 2; rr(this.cx * z + 2, this.cy * z + 2, z - 4, z - 4, 6); sc.stroke(); }
+        }
+      };
+
+      /* ---------- INVASION (shoot the descending aliens) ---------- */
+      const SPR = ["00100100", "00111100", "01111110", "11011011", "11111111", "01011010", "10000001", "01000010"];
+      const SPR_ALT = ["01000010", "10000001"]; /* second animation frame for the legs */
+      const inv = {
+        start() {
+          again(false); this.pts = 0; this.lives = 3; this.wave = 0; this.over = false; this.px = 188;
+          this.newWave(); info("← → move, Space fires. Touch: hold and drag"); this.sc(); loop(this);
+        },
+        newWave() {
+          this.wave++; this.al = [];
+          for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) this.al.push({ c, r, a: true });
+          this.ox = 30; this.oy = 40 + Math.min(this.wave - 1, 4) * 10; this.dir = 1; this.last = 0; this.shot = null; this.bombs = []; this.frame = 0;
+        },
+        stop() { cancelAnimationFrame(this.raf); },
+        sc() { score("Score " + this.pts + " · Lives " + this.lives + " · Best " + store.get("egg-inv")); },
+        step() {
+          if (this.over) return;
+          const t = performance.now();
+          let mv = (held.arrowright || held.d ? 1 : 0) - (held.arrowleft || held.a ? 1 : 0), fire = held[" "];
+          if (ptr.down) { mv = clamp((ptr.x - 12 - this.px) / 6, -1, 1); fire = true; }
+          this.px = clamp(this.px + mv * 4.5, 0, S - 24);
+          if (fire && !this.shot) { this.shot = { x: this.px + 12, y: S - 40 }; beep(900, 60, "square"); }
+          if (this.shot) { this.shot.y -= 8; if (this.shot.y < 0) this.shot = null; }
+          const alive = this.al.filter((a) => a.a);
+          const iv = Math.max(60, 650 - (32 - alive.length) * 18 - this.wave * 40);
+          if (t - this.last > iv) {
+            this.last = t; this.frame ^= 1;
+            const xs = alive.map((a) => this.ox + a.c * 36), minX = Math.min(...xs), maxX = Math.max(...xs) + 24;
+            if ((this.dir > 0 && maxX + 10 > S) || (this.dir < 0 && minX - 10 < 0)) { this.dir *= -1; this.oy += 14; }
+            else this.ox += this.dir * 10;
+            if (alive.length && Math.random() < 0.5 + this.wave * 0.05) {
+              const a = alive[Math.floor(Math.random() * alive.length)];
+              this.bombs.push({ x: this.ox + a.c * 36 + 12, y: this.oy + a.r * 30 + 24 });
+            }
+          }
+          this.bombs.forEach((b) => { b.y += 3.2 + this.wave * 0.2; });
+          this.bombs = this.bombs.filter((b) => b.y < S);
+          if (this.shot) for (const a of alive) {
+            const ax = this.ox + a.c * 36, ay = this.oy + a.r * 30;
+            if (this.shot.x > ax && this.shot.x < ax + 24 && this.shot.y > ay && this.shot.y < ay + 24) {
+              a.a = false; this.shot = null; this.pts += (4 - a.r) * 10; this.sc(); beep(160, 120, "sawtooth"); break;
+            }
+          }
+          for (const b of this.bombs) if (b.x > this.px && b.x < this.px + 24 && b.y > S - 34 && b.y < S - 14) {
+            this.bombs = []; this.lives--; this.sc(); beep(80, 400, "sawtooth");
+            if (this.lives <= 0) return this.end();
+            break;
+          }
+          if (alive.some((a) => a.a && this.oy + a.r * 30 + 24 > S - 40)) return this.end();
+          if (!this.al.some((a) => a.a)) { this.pts += 100; this.newWave(); this.sc(); }
+        },
+        end() {
+          this.over = true; this.overT = performance.now(); better("egg-inv", this.pts); this.sc();
+          info("Game over. Press Space or tap Play again"); again(true);
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const cols = [css("--c1"), css("--c2"), "#FFC531", "#FF9A3C"];
+          this.al.forEach((a) => {
+            if (!a.a) return;
+            sc.fillStyle = cols[a.r];
+            const x = this.ox + a.c * 36, y = this.oy + a.r * 30;
+            SPR.forEach((row, j) => {
+              const rw = this.frame && j >= 6 ? SPR_ALT[j - 6] : row;
+              for (let i = 0; i < 8; i++) if (rw[i] === "1") sc.fillRect(x + i * 3, y + j * 3, 3, 3);
+            });
+          });
+          sc.fillStyle = css("--c1"); rr(this.px, S - 24, 24, 10, 3); sc.fill(); sc.fillRect(this.px + 10, S - 32, 4, 8);
+          sc.fillStyle = "#FFC531"; if (this.shot) sc.fillRect(this.shot.x - 1.5, this.shot.y, 3, 10);
+          sc.fillStyle = "#FF4D4D"; this.bombs.forEach((b) => sc.fillRect(b.x - 2, b.y, 4, 8));
+          if (this.over) banner("Game over", "Score " + this.pts);
+        },
+        key(k) {
+          if (["arrowleft", "arrowright", "a", "d"].includes(k)) return true;
+          if (keyStart(k)) { if (this.over && cool(this)) this.start(); return true; }
+          return false;
+        },
+        down() { if (this.over && cool(this)) this.start(); }
+      };
+
+      /* ---------- SLIDE (15-puzzle with a project cover) ---------- */
+      const slide = {
+        usesImg: true,
+        start() {
+          again(false);
+          this.cv = COVERS[Math.floor(Math.random() * COVERS.length)]; this.im = getImg(this.cv.img);
+          this.b = [...Array(15).keys()].map((i) => i + 1).concat(0); this.moves = 0; this.over = false;
+          /* shuffle with random legal moves so the puzzle is always solvable */
+          let e = 15, prev = -1;
+          for (let n = 0; n < 250; n++) {
+            const opts = this.adj(e).filter((j) => j !== prev), j = opts[Math.floor(Math.random() * opts.length)];
+            [this.b[e], this.b[j]] = [this.b[j], this.b[e]]; prev = e; e = j;
+          }
+          info("Tap a tile next to the gap, swipe, or use the arrows"); this.sc(); this.draw();
+        },
+        stop() {},
+        sc() { const b = store.get("egg-slide"); score("Moves " + this.moves + (b ? " · Best " + b : "")); },
+        adj(e) {
+          const x = e % 4, y = Math.floor(e / 4), o = [];
+          if (x > 0) o.push(e - 1); if (x < 3) o.push(e + 1); if (y > 0) o.push(e - 4); if (y < 3) o.push(e + 4);
+          return o;
+        },
+        moveIdx(i) {
+          if (this.over) return;
+          const e = this.b.indexOf(0);
+          if (i === e) return;
+          const ex = e % 4, ey = Math.floor(e / 4), x = i % 4, y = Math.floor(i / 4);
+          if (x !== ex && y !== ey) return;
+          const step = x === ex ? (y > ey ? 4 : -4) : (x > ex ? 1 : -1);
+          for (let g = e; g !== i; g += step) this.b[g] = this.b[g + step];
+          this.b[i] = 0; this.moves++;
+          if (this.b.every((v, k) => v === (k === 15 ? 0 : k + 1))) {
+            this.over = true; better("egg-slide", this.moves, true); beep(660, 400, "triangle");
+            info("Solved: " + this.cv.name + "! Press Space or tap Play again"); again(true); link(this.cv);
+          }
+          this.sc(); this.draw();
+        },
+        key(k) {
+          if (this.over) { if (keyStart(k)) { this.start(); return true; } return false; }
+          const d = dirOf(k);
+          if (!d) return false;
+          const e = this.b.indexOf(0), ex = e % 4, ey = Math.floor(e / 4);
+          const i = d === "l" ? (ex < 3 ? e + 1 : -1) : d === "r" ? (ex > 0 ? e - 1 : -1) : d === "u" ? (ey < 3 ? e + 4 : -1) : (ey > 0 ? e - 4 : -1);
+          if (i >= 0) this.moveIdx(i);
+          return true;
+        },
+        tap(x, y) { this.moveIdx(Math.floor(clamp(y, 0, S - 1) / 100) * 4 + Math.floor(clamp(x, 0, S - 1) / 100)); },
+        swipe(dx, dy) { this.key(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "arrowright" : "arrowleft") : (dy > 0 ? "arrowdown" : "arrowup")); },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const im = this.im, ok = imgReady(im);
+          const s = ok ? Math.min(im.naturalWidth, im.naturalHeight) : 0, ox = ok ? (im.naturalWidth - s) / 2 : 0, oy = ok ? (im.naturalHeight - s) / 2 : 0, q = s / 4;
+          this.b.forEach((v, i) => {
+            if (!v && !this.over) return;
+            const x = (i % 4) * 100, y = Math.floor(i / 4) * 100, t = (v || 16) - 1;
+            sc.save(); rr(x + 2, y + 2, 96, 96, 10); sc.clip();
+            if (ok) sc.drawImage(im, ox + (t % 4) * q, oy + Math.floor(t / 4) * q, q, q, x + 2, y + 2, 96, 96);
+            else { sc.fillStyle = "rgba(0, 238, 255, 0.2)"; sc.fillRect(x, y, 100, 100); }
+            sc.restore();
+            if (!this.over) {
+              sc.fillStyle = "rgba(0, 0, 0, 0.55)"; sc.beginPath(); sc.arc(x + 20, y + 20, 12, 0, 7); sc.fill();
+              txt(String(v), x + 20, y + 21, 12, "#fff");
+            }
+          });
+        }
+      };
+
+      /* ---------- GUESS (which project is this detail from?) ---------- */
+      const guess = {
+        usesImg: true,
+        start() {
+          clearTimeout(this.tm); again(false); this.n = 0; this.right = 0; this.over = false; this.cv = null;
+          COVERS.forEach((c) => getImg(c.img));
+          info("Which project is this detail from? Tap an answer or press 1–4"); this.next();
+        },
+        stop() { clearTimeout(this.tm); },
+        next() {
+          this.n++; this.pick = null; $("#egg-link").hidden = true;
+          const pool = COVERS.filter((c) => c !== this.cv);
+          this.cv = pool[Math.floor(Math.random() * pool.length)];
+          const others = COVERS.filter((c) => c !== this.cv).sort(() => Math.random() - 0.5).slice(0, 3);
+          this.opts = [this.cv, ...others].sort(() => Math.random() - 0.5);
+          this.zoom = rnd(0.28, 0.42); this.fx = Math.random(); this.fy = Math.random();
+          this.sc(); this.draw();
+        },
+        sc() { score("Round " + Math.min(this.n, 10) + "/10 · Correct " + this.right + " · Best " + store.get("egg-guess")); },
+        answer(i) {
+          if (this.over || this.pick !== null || !this.opts[i]) return;
+          this.pick = i;
+          const ok = this.opts[i] === this.cv;
+          if (ok) { this.right++; beep(660, 150, "triangle"); } else beep(150, 250, "square");
+          link(this.cv); this.sc(); this.draw();
+          this.tm = setTimeout(() => {
+            if (this.n >= 10) {
+              this.over = true; better("egg-guess", this.right); this.sc();
+              info("You got " + this.right + "/10. Press Space or tap Play again"); again(true); this.draw();
+            } else this.next();
+          }, ok ? 900 : 1600);
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const im = getImg(this.cv.img);
+          sc.save(); rr(10, 10, 380, 250, 16); sc.clip();
+          if (imgReady(im)) {
+            const W0 = im.naturalWidth, H0 = im.naturalHeight;
+            if (this.pick === null && !this.over) {
+              let sh = H0 * this.zoom, sw = sh * 380 / 250;
+              if (sw > W0) { sw = W0; sh = sw * 250 / 380; }
+              sc.drawImage(im, (W0 - sw) * this.fx, (H0 - sh) * this.fy, sw, sh, 10, 10, 380, 250);
+            } else {
+              const k = Math.max(380 / W0, 250 / H0), dw = W0 * k, dh = H0 * k;
+              sc.drawImage(im, 10 + (380 - dw) / 2, 10 + (250 - dh) / 2, dw, dh);
+            }
+          } else { sc.fillStyle = "rgba(127, 127, 127, 0.15)"; sc.fillRect(10, 10, 380, 250); txt("Loading…", 200, 135, 16, css("--muted")); }
+          sc.restore();
+          this.opts.forEach((c, i) => {
+            const x = 10 + (i % 2) * 195, y = 272 + Math.floor(i / 2) * 62, mark = this.pick !== null && (c === this.cv || i === this.pick);
+            rr(x, y, 185, 54, 12);
+            sc.fillStyle = mark ? (c === this.cv ? "#20E32A" : "#FF4D4D") : "rgba(127, 127, 127, 0.12)"; sc.fill();
+            sc.strokeStyle = "rgba(0, 238, 255, 0.35)"; sc.lineWidth = 1; sc.stroke();
+            txt((i + 1) + "   " + c.name, x + 92, y + 28, 14, mark ? "#000" : css("--text"));
+          });
+          if (this.over) banner(this.right + " / 10 correct", "Press Space or tap Play again");
+        },
+        key(k) {
+          if (/^[1-4]$/.test(k)) { this.answer(Number(k) - 1); return true; }
+          if (keyStart(k) && this.over) { this.start(); return true; }
+          return false;
+        },
+        tap(x, y) { if (y > 268) this.answer((x > 200 ? 1 : 0) + (y > 330 ? 2 : 0)); }
+      };
+
+      /* ---------- STARS (connect the constellation in order) ---------- */
+      const star5 = [0, 2, 4, 1, 3].map((k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; return [0.5 + 0.45 * Math.cos(a), 0.52 + 0.45 * Math.sin(a)]; });
+      const SKY = [
+        { name: "Cassiopeia", close: -1, p: [[0.1, 0.35], [0.3, 0.65], [0.5, 0.4], [0.7, 0.7], [0.9, 0.3]] },
+        { name: "Diamond", close: 0, p: [[0.5, 0.1], [0.85, 0.5], [0.5, 0.9], [0.15, 0.5]] },
+        { name: "Star", close: 0, p: star5 },
+        { name: "Big Dipper", close: 3, p: [[0.08, 0.3], [0.25, 0.25], [0.4, 0.35], [0.55, 0.45], [0.6, 0.7], [0.88, 0.75], [0.92, 0.48]] },
+        { name: "Rocket", close: 0, p: [[0.5, 0.08], [0.65, 0.35], [0.65, 0.7], [0.8, 0.88], [0.5, 0.78], [0.2, 0.88], [0.35, 0.7], [0.35, 0.35]] },
+        { name: "Heart", close: 0, p: [[0.5, 0.3], [0.65, 0.15], [0.85, 0.2], [0.9, 0.4], [0.5, 0.88], [0.1, 0.4], [0.15, 0.2], [0.35, 0.15]] }
+      ];
+      const stars = {
+        tok: 0,
+        start() {
+          again(false); this.tok++; this.lv = 0; this.total = 0; this.over = false; this.final = 0; this.level();
+          info("Tap the stars in order: 1, 2, 3… Wrong taps cost 2 seconds"); loop(this);
+        },
+        stop() { cancelAnimationFrame(this.raf); this.tok++; },
+        level() {
+          const L = SKY[this.lv];
+          this.pts = L.p.map(([x, y]) => ({ x: 40 + x * 320, y: 40 + y * 320 }));
+          this.dec = [];
+          for (let guard = 0; this.dec.length < 10 && guard < 500; guard++) {
+            const d = { x: rnd(20, 380), y: rnd(20, 380) };
+            if ([...this.pts, ...this.dec].every((p) => Math.hypot(p.x - d.x, p.y - d.y) > 46)) this.dec.push(d);
+          }
+          this.tw = [...this.pts, ...this.dec].map(() => rnd(0, 7));
+          this.at = 0; this.t0 = performance.now(); this.pen = 0; this.shake = 0; this.done = false;
+        },
+        time() { return (this.total + (this.done || this.over ? 0 : performance.now() - this.t0 + this.pen)) / 1000; },
+        down(x, y) {
+          if (this.over || this.done) return;
+          const near = (p) => Math.hypot(p.x - x, p.y - y) < 24, i = this.pts.findIndex(near);
+          if (i === this.at) {
+            this.at++; beep(440 + this.at * 60, 140, "triangle");
+            if (this.at === this.pts.length) {
+              this.done = true; this.total += performance.now() - this.t0 + this.pen; this.pen = 0;
+              const tok = this.tok;
+              setTimeout(() => {
+                if (tok !== this.tok) return;
+                this.lv++;
+                if (this.lv >= SKY.length) this.finish(); else this.level();
+              }, 1100);
+            }
+          } else if (i >= 0 || this.dec.some(near)) { this.pen += 2000; this.shake = 12; beep(140, 200, "square"); }
+        },
+        finish() {
+          this.over = true; this.final = Math.round(this.total / 100) / 10;
+          better("egg-stars", this.final, true);
+          info("All constellations drawn in " + this.final + "s. Press Space or tap Play again"); again(true);
+        },
+        step() {
+          if (this.shake > 0) this.shake--;
+          const b = store.get("egg-stars");
+          score("Sky " + Math.min(this.lv + 1, SKY.length) + "/" + SKY.length + " · " + (this.over ? this.final : this.time()).toFixed(1) + "s" + (b ? " · Best " + b + "s" : ""));
+        },
+        draw() {
+          sc.clearRect(0, 0, S, S);
+          const t = performance.now(), L = SKY[Math.min(this.lv, SKY.length - 1)];
+          sc.save();
+          if (this.shake) sc.translate(rnd(-1, 1) * this.shake / 2, 0);
+          sc.strokeStyle = css("--c2"); sc.lineWidth = 2.5; sc.shadowColor = css("--c2"); sc.shadowBlur = 10;
+          sc.beginPath();
+          for (let i = 0; i < this.at; i++) { const p = this.pts[i]; if (i) sc.lineTo(p.x, p.y); else sc.moveTo(p.x, p.y); }
+          if (this.done && L.close >= 0) { const p = this.pts[L.close]; sc.lineTo(p.x, p.y); }
+          sc.stroke(); sc.shadowBlur = 0;
+          [...this.pts, ...this.dec].forEach((p, k) => {
+            const real = k < this.pts.length, tw = 0.6 + 0.4 * Math.sin(t / 400 + this.tw[k]);
+            sc.fillStyle = real && k < this.at ? css("--c1") : css("--text");
+            sc.globalAlpha = real ? 1 : 0.55 * tw + 0.2;
+            sc.beginPath(); sc.arc(p.x, p.y, real ? 5 : 3.5, 0, 7); sc.fill(); sc.globalAlpha = 1;
+            if (real && k >= this.at) txt(String(k + 1), p.x + 13, p.y - 12, 12, css("--muted"));
+          });
+          sc.restore();
+          if (this.done && !this.over) banner(L.name, "Nice!");
+          if (this.over) banner("All shapes drawn", this.final.toFixed(1) + " seconds");
+        },
+        key(k) { if (keyStart(k) && this.over) { this.start(); return true; } return false; }
+      };
+
       /* ---------- switching + keyboard ---------- */
-      const games = { snake, memory, react, pong, breakout: brk, tetris: tet };
+      const games = {
+        snake, memory, react, pong, breakout: brk, tetris: tet,
+        merge, runner, flyer, whack, echo, rocks, mines, invaders: inv, slide, guess, stars
+      };
       const boxOf = { pong: "arc", breakout: "arc", tetris: "tet" };
+      ["merge", "runner", "flyer", "whack", "echo", "rocks", "mines", "invaders", "slide", "guess", "stars"].forEach((g) => { boxOf[g] = "sq"; });
       let current = snake;
       function show(name) {
         current.stop();
+        ptr.down = false; p0 = null; clearTimeout(holdT);
         current = games[name];
         const box = boxOf[name] || name;
-        ["snake", "memory", "react", "arc", "tet"].forEach((g) => { $("#g-" + g).hidden = g !== box; });
+        ["snake", "memory", "react", "arc", "tet", "sq"].forEach((g) => { $("#g-" + g).hidden = g !== box; });
         document.querySelectorAll("[data-game]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === name)));
         current.start();
       }
-      document.querySelectorAll("[data-game]").forEach((b) => b.addEventListener("click", () => show(b.dataset.game)));
+      /* after a mouse/touch click, drop focus from the tab so Space goes to the game instead of re-clicking the tab */
+      document.querySelectorAll("[data-game]").forEach((b) => b.addEventListener("click", (e) => { show(b.dataset.game); if (e.detail) b.blur(); }));
       $("#egg-again").addEventListener("click", () => current.start());
       document.addEventListener("keyup", (e) => { held[e.key.toLowerCase()] = false; });
+      window.addEventListener("blur", () => { Object.keys(held).forEach((k) => { held[k] = false; }); });
       document.addEventListener("keydown", (e) => {
         const k = e.key.toLowerCase();
         held[k] = true;
-        if (e.target.closest && e.target.closest("[data-game]") && (k === " " || k === "enter")) return;
+        if (e.target.closest && e.target.closest("[data-game], a, #egg-again") && (k === " " || k === "enter")) return;
         if (e.target === rb && (k === " " || k === "enter")) return; /* the button's own click handles it */
         if (current.key(k)) e.preventDefault();
       });
