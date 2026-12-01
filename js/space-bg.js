@@ -5,8 +5,8 @@
    and has no cursor effect on touch screens.
    Easy knobs are the four numbers at the top. */
 (function () {
-  var STAR_DENSITY = 7000;   // bigger number = fewer stars
-  var MAX_STARS    = 260;
+  var STAR_DENSITY = 14000;   // bigger number = fewer stars
+  var MAX_STARS    = 110;
   var CURSOR_RADIUS = 160;   // how far the cursor effect reaches (px)
   var LINK_DIST     = 120;   // max distance for constellation lines (px)
   var SHOOTING_STARS = true; // a rare shooting star every ~15-30 s
@@ -27,7 +27,7 @@
   var lastT = 0;
 
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -44,6 +44,16 @@
       });
     }
     if (reduce) draw(0, true);
+  }
+
+  var halos = {};                                     // pre-rendered halo sprites (one per colour)
+  function halo(col) {
+    if (halos[col]) return halos[col];
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var h = c.getContext('2d'), g = h.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(' + col + ',1)'); g.addColorStop(1, 'rgba(' + col + ',0)');
+    h.fillStyle = g; h.fillRect(0, 0, 64, 64);
+    return (halos[col] = c);
   }
 
   function isLight() { return document.body.classList.contains('light-mode'); }
@@ -91,10 +101,9 @@
       var col = starColor(s, light);
       if (s.glow && !still) {                           // soft halo that breathes with the twinkle
         var hr = r * (4 + 3 * tw);
-        var hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, hr);
-        hg.addColorStop(0, 'rgba(' + col + ',' + (a * 0.35).toFixed(3) + ')');
-        hg.addColorStop(1, 'rgba(' + col + ',0)');
-        ctx.fillStyle = hg; ctx.fillRect(sx - hr, sy - hr, hr * 2, hr * 2);
+        ctx.globalAlpha = Math.min(1, a * 0.35);
+        ctx.drawImage(halo(col), sx - hr, sy - hr, hr * 2, hr * 2);
+        ctx.globalAlpha = 1;
       }
       ctx.fillStyle = 'rgba(' + col + ',' + a.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill();

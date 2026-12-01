@@ -56,11 +56,8 @@ body::before {
     radial-gradient(circle at 15% 20%, rgba(0, 238, 255, 0.22), transparent 20%),
     radial-gradient(circle at 85% 35%, rgba(32, 227, 42, 0.16), transparent 20%),
     radial-gradient(circle at 50% 95%, rgba(46, 235, 170, 0.20), transparent 35%);
-  animation: aurora 18s ease-in-out infinite alternate;
-  will-change: transform;
 }
 /* long project pages: keep the glow, drop the full-screen motion */
-body.project-page::before { animation: none; will-change: auto; }
 body::after {
   content: "";
   position: fixed;
@@ -99,10 +96,9 @@ body::after {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: titleShift 12s linear infinite;
 }
-/* only the main titles keep moving; other gradient headings stay still */
-.gradient-text:not(.naam):not(.project-title) { animation: none; }
+/* titles only animate while hovered (animating clipped text repaints every frame) */
+.naam:hover, .project-title:hover { animation: titleShift 12s linear infinite; }
 @keyframes titleShift {
   from { background-position: 0% 50%; }
   to   { background-position: 150% 50%; }  /* shifts exactly one 300% tile */
@@ -146,8 +142,7 @@ body::after {
   justify-content: space-between;
   padding: 1rem 2rem;
   max-height: 96px;
-  background: rgba(70, 70, 70, 0.03);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 .logo-box { display: flex; align-items: center; gap: 0.5rem; }
@@ -648,7 +643,7 @@ spline-viewer { display: block; width: 100%; height: calc(100vh - 80px); }
 .proto-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .proto-poster {
   position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.65)), url("../assets/project2-nhm-carbon-match-screen.png") center / cover;
+  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.65)), url("../assets/project2-nhm-carbon-match-screen.webp") center / cover;
 }
 .proto-poster .btn { border: 0; }
 .proto-frame.is-live .proto-poster { display: none; }
