@@ -33,7 +33,7 @@ Then open <http://localhost:8000>.
 ## Contact
 
 - Website: [massimilianopresenza.nl](https://massimilianopresenza.nl)
-- LinkedIn: [your LinkedIn URL](https://www.linkedin.com/in/YOUR-NAME)
+- LinkedIn: [massimilianopresenza](linkedin.com/in/massimilianopresenza/)
 - GitHub: [@MassimilianoPre](https://github.com/MassimilianoPre)
 
 ---
