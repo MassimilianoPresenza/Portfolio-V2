@@ -23,8 +23,8 @@ Hi, I'm Massimiliano. I design and build digital experiences where visual design
 ## Run locally
 
 ```bash
-git clone https://github.com/MassimilianoPre/REPO-NAME.git
-cd REPO-NAME
+git clone https://github.com/MassimilianoPresenza/Portfolio-V2.git
+cd Portfolio-V2
 python3 -m http.server 8000
 ```
 
@@ -33,8 +33,8 @@ Then open <http://localhost:8000>.
 ## Contact
 
 - Website: [massimilianopresenza.nl](https://massimilianopresenza.nl)
-- LinkedIn: [massimilianopresenza](linkedin.com/in/massimilianopresenza/)
-- GitHub: [@MassimilianoPre](https://github.com/MassimilianoPre)
+- LinkedIn: [massimilianopresenza](https://www.linkedin.com/in/massimilianopresenza/)
+- GitHub: [@MassimilianoPresenza](https://github.com/MassimilianoPresenza)
 
 ---
 
